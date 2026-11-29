@@ -235,9 +235,18 @@
     }
     const isRetail = t => !!(t.mcc && Cat.MCC[t.mcc]);
 
+    function statsReportShown(name) {
+      if (typeof requestAnimationFrame !== "function") return;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const report = $("report");
+        if (!demoMode && !report.hidden && report.getClientRects().length) statsPing(name, true);
+      }));
+    }
+
     $("file").addEventListener("change", async () => {
       const files = [...$("file").files];
       if (!files.length) return;
+      statsPing("начал-импорт", true);
       leaveDemo();
       const notes = [], newFiles = [];
       let failedFile = false;   // какой-то файл не прочитался: строку состояния выделяем
@@ -247,7 +256,7 @@
         try { applyBackup(deviceSnap); notes.push("К выписке, сохранённой на устройстве (" + Device.label(Device.describe(deviceSnap)) + "), добавляется новая."); } catch (e) { /* копия повреждена: работаем без неё */ }
       }
       txs = Splits.collapse(txs);
-      let loaded = 0, unsupportedFile = null;
+      let loaded = 0, failedReads = 0, unsupportedFile = null;
       for (let k = 0; k < files.length; k++) {
         const f = files[k];
         const label = files.length > 1 ? `Файл ${k + 1} из ${files.length}. ` : "";
@@ -267,6 +276,7 @@
           const curNote = Merge.currencyNote(res.header, rates); if (curNote) notes.push(curNote);
         } catch (err) {
           notes.push(`${f.name}: ${String(err.message).replace(/\.$/, "")}.`); failedFile = true;
+          if (err.message !== "чтение отменено") failedReads++;
           if (err && err.unsupported) unsupportedFile = f;
         }
       }
@@ -286,10 +296,13 @@
         const cov = rulesCoverage();
         if (cov) notes.push(cov);
         offerDeviceSave(newFiles);
+        clearDemoLink();
         render();
+        statsReportShown(failedFile ? "частичный-импорт" : "показан-результат");
         $("backupMsg").textContent = backupSummary();
         try { window.scrollTo({ top: 0 }); } catch (e) { /* без прокрутки */ }
       }
+      if (!loaded && failedReads) statsPing("ошибка-импорта", true);
       setStatus(notes.join("\n"), failedFile);
       $("file").value = "";
     });

@@ -44,6 +44,8 @@ await send('DOM.enable');
 // Выдуманные файлы для сценариев ошибок и мастера образца (никаких настоящих данных)
 mkdirSync(prof, { recursive: true });
 const FAKE_CSV = join(prof, 'neizvestny-bank.csv'), BROKEN_PDF = join(prof, 'bity.pdf');
+const UNSUPPORTED_CSV = join(prof, 'bez-operatsiy.csv');
+writeFileSync(UNSUPPORTED_CSV, 'Название;Комментарий\nОбразец;Нет банковских операций\n');
 writeFileSync(FAKE_CSV, 'Дата;Описание;Сумма;Валюта\n' + Array.from({ length: 12 }, (_, i) => `0${1 + (i % 9)}.10.2026;Магазин Тест ${i + 1};-${(i + 1) * 3},50;BYN`).join('\n') + '\n');
 writeFileSync(BROKEN_PDF, '%PDF-1.4\nэто не настоящий PDF\n%%EOF');
 
@@ -268,7 +270,7 @@ for (const w of WIDTHS) for (const theme of THEMES) {
   await check('мастер образца, шаг 4 (согласие)', tag);
   await closeDialog();
 
-  // Ошибки загрузки: битый файл; банк не из списка (открывается окно «Так читаем?», после отказа: мастер образца)
+  // Ошибки загрузки: битый файл, отмена универсального чтения и файл без колонок операций.
   await setFile('#file', BROKEN_PDF); await wait(1500);
   await check('ошибка: битый файл', tag); await shot('ошибка-битый-файл', tag);
   await setFile('#file', FAKE_CSV); await wait(1500);
@@ -277,6 +279,14 @@ for (const w of WIDTHS) for (const theme of THEMES) {
   await ev(`document.getElementById("uniColsBox").open = true`); await wait(150);
   await check('банк не из списка: колонки раскрыты', tag); await shot('банк-не-из-списка-колонки', tag);
   await ev(`document.getElementById("uniCancel").click()`); await wait(1200);
+  if (!(await ev('document.getElementById("uniSheet").hidden && document.getElementById("anonSheet").hidden && document.getElementById("status").textContent.includes("чтение отменено")'))) {
+    note('отмена универсального чтения', 'сценарий', 'нет сообщения об отмене или осталось открыто окно', tag);
+  }
+  await check('отмена универсального чтения', tag);
+  await setFile('#file', UNSUPPORTED_CSV); await wait(1200);
+  if (!(await ev('document.getElementById("anonSheet").checkVisibility()'))) {
+    note('ошибка: банк не поддерживается', 'сценарий', 'мастер образца не открылся', tag);
+  }
   await check('ошибка: банк не поддерживается', tag); await shot('ошибка-банк-не-поддерживается', tag);
   await tabCycle('ошибка: банк не поддерживается (мастер)', tag);
   await closeDialog(); await wait(200);

@@ -11,7 +11,8 @@ import { createRequire } from "node:module";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const out = path.resolve(process.argv[2] || path.join(here, "..", "pwa"));
 const SITE = "https://fernwood.by";
-const html = createRequire(import.meta.url)("./page.js").readPage(here);
+const localRequire = createRequire(import.meta.url);
+const html = localRequire("./page.js").readPage(here);
 
 const i0 = html.indexOf("const BANK_HELP = [");
 if (i0 < 0) throw new Error("BANK_HELP не найден в analyzer.html");
@@ -35,12 +36,21 @@ const BIG = ["belarusbank", "prior", "mtbank", "alfa", "bps", "vtb", "belapb", "
 const bigFirst = [...banks].sort((a, b) => BIG.indexOf(a.id) - BIG.indexOf(b.id));
 // Блоки «как получить»: обычно приложение первым; если приложение делает выписку долго (appSlow), наверх идёт сайт банка, приложение ниже с пометкой
 const howBlocksHtml = b => {
-  const webB = b.web && b.web.length ? `<h3>На сайте банка (быстрее)</h3><ul>${b.web.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
+  const webB = b.web && b.web.length ? `<h3>${b.webFirst ? "В Интернет-банкинге" : "На сайте банка (быстрее)"}</h3><ul>${b.web.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : "";
   const appB = `<h3>В мобильном приложении</h3>${b.appSlow ? `<p class="note"><b>Занимает время.</b> ${esc(b.appSlow)}</p>` : ""}<ul>${(b.app || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul>${b.appSure === false ? `<p class="muted">Не везде подтверждено: пункты в приложении зависят от версии.</p>` : ""}`;
-  return b.appSlow ? webB + appB : appB + webB;
+  return b.appSlow || b.webFirst ? webB + appB : appB + webB;
 };
 const otherWays = b => { const used = new Set([...(b.app || []), ...(b.web || [])]); const how = (b.how || []).filter(t => !used.has(t)); return how.length ? `<h3>Другие способы</h3><ul>${how.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""; };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const demoCategories = JSON.parse(html.match(/const LANDING_SAMPLE = (\[.*\]);/)[1]);
+const demo = localRequire("./demo.js").make();
+const demoIncome = demo.txs.filter(tx => tx.date.slice(0, 7) === demo.header.to.slice(0, 7) && tx.amount > 0 && !tx.pair).reduce((total, tx) => total + tx.amount, 0);
+const demoExpense = demoCategories.reduce((total, [, amount]) => total + amount, 0);
+const money = amount => new Intl.NumberFormat("ru-BY", {minimumFractionDigits: 2, maximumFractionDigits: 2}).format(amount);
+const demoRows = rows => rows.map(([label, amount]) => `<tr><th scope="row">${esc(label)}</th><td>${money(amount)} BYN</td></tr>`).join("");
+const exampleCss = `.example{margin:1.25rem 0}.example img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}.example table{width:100%;border-collapse:collapse}.example th,.example td{padding:.3rem .35rem;border-bottom:1px solid var(--line);text-align:left}.example td{text-align:right;white-space:nowrap}.example caption{text-align:left;color:var(--muted);margin-bottom:.35rem}`;
+const budgetExample = `<div class="example card"><table><caption>Учебный пример из демо Fernwood</caption><tbody>${demoRows([["Доходы", demoIncome], ["Расходы", demoExpense], ["Осталось от дохода", demoIncome - demoExpense]])}</tbody></table><p>Крупнейшие категории: жильё — ${money(demoCategories[0][1])} BYN, продукты — ${money(demoCategories[1][1])} BYN, кафе и рестораны — ${money(demoCategories[2][1])} BYN.</p></div>`;
 
 const CSS = `
 :root{--bg:#fff;--text:#16171a;--muted:#5b5e66;--line:#e1e3e8;--card:#f5f6f8;--accent:#16171a;--on:#fff;--lime:#b7e34a}
@@ -74,7 +84,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}
 const faqLd = items => items.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) })}</script>` : "";
 const faqHtml = items => `<h2>Частые вопросы</h2>${items.map(([q, a]) => `<h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">${esc(q)}</h3><p>${esc(a)}</p>`).join("")}`;
 
-const shell = ({ title, desc, url, body, faq = [] }) => `<!doctype html>
+const shell = ({ title, desc, url, body, faq = [], extraCss = "" }) => `<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -91,7 +101,8 @@ const shell = ({ title, desc, url, body, faq = [] }) => `<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-<style>${CSS}</style>
+<style>${CSS}${extraCss}</style>
+<script src="/metrics.js" defer></script>
 ${faqLd(faq)}
 </head>
 <body>
@@ -164,9 +175,13 @@ ${others(b)}`;
 };
 
 // «Как получить выписку <банк>»: самый частый запрос, шаги уже собраны в BANK_HELP
+const belarusbankReport = `<h2>Какой отчёт нужен</h2>
+<p>Для анализа расходов берите отчёт об операциях по счёту за выбранный период. Мини-выписка показывает до 10 операций за последние 7 дней, а история платежей в интернет-банкинге может охватывать только платежи, совершённые в этой системе.</p>
+<p>У банка есть <a href="https://ib.asb.by/auth/login">новый Онлайн-банк</a> и <a href="https://belarusbank.by/fizicheskim_licam/online_services/internet-banking/">Интернет-банкинг</a>. Путь и предел периода ниже подтверждены для системы «Интернет-банкинг». Точный путь выгрузки в новом Онлайн-банке не подтверждён. <a href="https://belarusbank.by/docs/fizicheskim_licam/onlayn-servisy/internet-banking/309189/">Инструкция банка по Интернет-банкингу</a>.</p>`;
 const howPage = b => {
-  const title = `Как получить выписку ${gen(b)}: в приложении и интернет-банке`;
-  const desc = `Как скачать выписку по карте ${gen(b)}: где найти в приложении и на сайте банка, нужно ли ждать, какой файл брать. Потом выписку можно разобрать по категориям бесплатно и без регистрации.`;
+  const isBelarusbank = b.id === "belarusbank";
+  const title = isBelarusbank ? "Как получить выписку Беларусбанка по карте или счёту" : `Как получить выписку ${gen(b)}: в приложении и интернет-банке`;
+  const desc = isBelarusbank ? "Где получить отчёт по счёту Беларусбанка за период, подключить выписку на e-mail и чем она отличается от мини-выписки и истории платежей." : `Как скачать выписку по карте ${gen(b)}: где найти в приложении и на сайте банка, нужно ли ждать, какой файл брать. Потом выписку можно разобрать по категориям бесплатно и без регистрации.`;
   const faq = [
     [`Как получить выписку по карте ${gen(b)}?`, [(b.web && b.web[0]) || "", ...(b.app || []).slice(0, 1)].filter(Boolean).join(" ") || "Откройте приложение или интернет-банк и ищите пункт «Выписка» или «История операций»."],
     [`Сколько ждать выписку ${gen(b)}?`, b.wait || "Уточните в приложении или в банке."],
@@ -174,7 +189,7 @@ const howPage = b => {
   ];
   const body = `
 <h1>Как получить выписку ${esc(gen(b))}</h1>
-<p class="lead">Пошагово: где найти выписку по карте или счёту ${esc(gen(b))}, нужно ли её ждать и какой файл брать.</p>
+<p class="lead">Пошагово: где найти выписку по карте или счёту ${esc(gen(b))}, нужно ли её ждать и какой файл брать.</p>${isBelarusbank ? "\n" + belarusbankReport : ""}
 ${howBlocksHtml(b)}
 ${otherWays(b)}
 ${b.wait ? `<h2>Нужно ли ждать</h2><p>${esc(b.wait)}</p>` : ""}
@@ -182,7 +197,7 @@ ${b.wait ? `<h2>Нужно ли ждать</h2><p>${esc(b.wait)}</p>` : ""}
 <div class="card">
 <h2 style="margin-top:0">Есть выписка? Посмотрите, куда ушли деньги</h2>
 <p>Загрузите файл на Fernwood: траты по категориям, подписки, итог месяца. Бесплатно, без регистрации, файл остаётся в браузере.${b.reads ? "" : " Выписки этого банка сайт пробует прочитать сам; если не получится, напишите нам из сайта."}</p>
-<div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/banks/${slug(b)}/">Анализ выписки ${esc(gen(b))}</a></div>
+<div class="row"><a class="btn" href="/">${isBelarusbank ? "Разобрать PDF-выписку" : "Загрузить выписку"}</a><a class="btn alt" href="/banks/${slug(b)}/">Анализ выписки ${esc(gen(b))}</a></div>
 </div>
 ${faqHtml(faq)}
 <h2>Выписки других банков</h2>
@@ -209,35 +224,39 @@ const generalPage = () => {
     ["Это бесплатно? Нужна ли регистрация?", "Бесплатно и без регистрации. Открыли сайт, выбрали файл, получили разбор."],
     ["Безопасно ли загружать выписку?", "Файл читается прямо в вашем браузере и на сервер не отправляется. Проверить можно, отключив интернет после открытия страницы."],
     ["А если моего банка нет в списке?", "Загрузите выписку всё равно: PDF, CSV или Excel другого банка сайт пробует прочитать сам и показывает, как понял колонки и сошлись ли суммы. Если не получилось, напишите нам из сайта, добавим."],
-    ["Чем это отличается от таблицы в Excel?", "Не нужно ничего размечать вручную: категории определяются сами, сразу видно, что выросло против обычного месяца, а подписки и регулярные платежи собираются отдельно. Excel-файл при желании тоже можно скачать."],
+    ["Чем это отличается от таблицы в Excel?", "Не нужно ничего размечать вручную: категории определяются сами, сразу видно, что выросло против обычного месяца, а подписки и регулярные платежи собираются отдельно. Итоги можно скачать в CSV и открыть в Excel."],
   ];
   const body = `
 <h1>Анализ выписки онлайн</h1>
 <p class="lead">Выписка из банка — это список операций, а не ответ на вопрос «куда уходят деньги». Fernwood читает выписку белорусского банка и за минуту показывает, на что ушёл месяц и что можно было сделать иначе.</p>
 <div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/#demo">Посмотреть на примере</a></div>
+<figure class="example">
+<img src="/screens/pc-light-overview.jpg" alt="Пример обзора Fernwood с итогом месяца, диаграммой расходов и списком категорий" decoding="async">
+<figcaption class="muted">Обзор на выдуманных данных. Отчёт показывает итог месяца, распределение по категориям и сравнение с предыдущими месяцами.</figcaption>
+</figure>
 <h2>Что показывает анализ</h2>
 <ul>
 <li>Итог месяца простыми словами: что выросло, что уменьшилось, сколько могло остаться.</li>
 <li>Траты по категориям: продукты, кафе, транспорт, подписки, переводы.</li>
 <li>Подписки и регулярные платежи: сколько в месяц и в год.</li>
 <li>Мелкие покупки, которые по одной незаметны.</li>
-<li>Лимиты по категориям и выгрузка в Excel.</li>
+<li>Лимиты по категориям и выгрузка результатов в CSV для Excel.</li>
 </ul>
 <h2>Для каких банков</h2>
-<p>Читаем выписки напрямую. Выберите банк, чтобы увидеть, что покажет анализ и где взять выписку:</p>
-<ul class="chips">${bigFirst.map(b => `<li><a href="/banks/${slug(b)}/">${esc(b.name)}</a></li>`).join("")}</ul>
-<p class="muted">Другого банка в списке нет? Загрузите выписку всё равно, сайт попробует прочитать её сам.</p>
-<p>Хотите сначала понять, как вообще разбирать бюджет? <a href="/analiz-lichnogo-byudzheta/">Анализ личного бюджета: с чего начать</a>.</p>
+<p>Для семи банков поддерживаются определённые форматы выписок. Выберите банк, чтобы узнать, какой файл искать:</p>
+<ul class="chips">${bigFirst.filter(b => b.reads).map(b => `<li><a href="/banks/${slug(b)}/">${esc(b.name)}</a></li>`).join("")}</ul>
+<p>Для известных форматов обычно нужен PDF с текстом. У Приорбанка также поддерживается CSV. Файлы других банков в PDF, CSV или Excel (.xlsx) сайт пробует разобрать по колонкам и показывает, удалось ли сверить суммы.</p>
+<p>Дальше можно посмотреть, <a href="/analiz-rashodov/">на какие категории ушли деньги</a>, или <a href="/analiz-lichnogo-byudzheta/">свести доходы и расходы за месяц</a>.</p>
 ${faqHtml(faq)}
 <div class="card">
 <h2 style="margin-top:0">Попробуйте на своей выписке</h2>
 <p>Бесплатно, без регистрации. Файл остаётся в вашем браузере.</p>
 <div class="row"><a class="btn" href="/">Загрузить выписку</a></div>
 </div>`;
-  return shell({ title, desc, url: "/analiz-vypiski/", body, faq });
+  return shell({ title, desc, url: "/analiz-vypiski/", body, faq, extraCss: exampleCss });
 };
 
-// Страница под запросы про бюджет («анализ личного бюджета», «анализ семейного бюджета», «куда уходят деньги»).
+// Страница про анализ личного и семейного бюджета за прошедший период.
 // Человеку, который ищет анализ бюджета, всё равно, что нужна выписка: сначала польза, потом «самый быстрый способ».
 const budgetPage = () => {
   const title = "Анализ личного бюджета онлайн: куда уходят деньги";
@@ -267,11 +286,14 @@ const budgetPage = () => {
 <li>пишет «Итог месяца» простыми словами: что выросло, что уменьшилось, сколько могло остаться;</li>
 <li>собирает подписки и регулярные платежи, показывает, сколько они стоят за год;</li>
 <li>выделяет мелкие покупки;</li>
-<li>позволяет задать лимиты по категориям и выгрузить всё в Excel.</li>
+<li>позволяет задать лимиты по категориям и выгрузить результаты в CSV для Excel.</li>
 </ul>
 <p class="muted">Бесплатно, без регистрации. Файл разбирается в вашем браузере и никуда не отправляется. Сайт не даёт финансовых советов.</p>
-<h2>Какие банки читаем</h2>
-<ul class="chips">${bigFirst.map(b => `<li><a href="/banks/${slug(b)}/">${esc(b.name)}</a></li>`).join("")}</ul>
+<h2>Пример бюджета за месяц</h2>
+${budgetExample}
+<p>Оставшиеся ${money(demoIncome - demoExpense)} BYN — разница между доходами и расходами в отчёте за месяц. Она может отличаться от остатка на банковском счёте. <a href="/analiz-rashodov/">Разбор по категориям</a> помогает увидеть, из чего сложились расходы.</p>
+<h2>Для каких банков есть отдельная поддержка</h2>
+<ul class="chips">${bigFirst.filter(b => b.reads).map(b => `<li><a href="/banks/${slug(b)}/">${esc(b.name)}</a></li>`).join("")}</ul>
 <p class="muted">Другого банка нет в списке? Загрузите выписку всё равно: сайт попробует прочитать её сам и покажет, как понял колонки.</p>
 ${faqHtml(faq)}
 <div class="card">
@@ -279,7 +301,27 @@ ${faqHtml(faq)}
 <p>Загрузите выписку и через минуту увидите, куда ушёл месяц.</p>
 <div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/analiz-vypiski/">Как это работает</a></div>
 </div>`;
-  return shell({ title, desc, url: "/analiz-lichnogo-byudzheta/", body, faq });
+  return shell({ title, desc, url: "/analiz-lichnogo-byudzheta/", body, faq, extraCss: exampleCss });
+};
+
+const expensesPage = () => {
+  const title = "Анализ расходов по категориям онлайн — куда уходят деньги | Fernwood";
+  const desc = "Разберите траты по банковским выпискам: посмотрите крупнейшие категории, мелкие покупки и изменения за месяц. Файл обрабатывается в браузере.";
+  const body = `
+<h1>Анализ расходов по категориям</h1>
+<p class="lead">Посмотрите, на что ушло больше всего денег, какая категория выросла и сколько мелких покупок набралось за месяц. Fernwood считает это по операциям из банковской выписки.</p>
+<div class="row"><a class="btn" href="/">Разобрать свои расходы</a><a class="btn alt" href="/#demo">Посмотреть демо</a></div>
+<h2>Как читать распределение трат</h2>
+<div class="example card"><table><caption>Первые три категории в учебном отчёте Fernwood</caption><tbody>${demoRows(demoCategories.slice(0, 3))}</tbody></table><p>В примере кафе и рестораны выросли примерно в 3,6 раза к среднему за прошлые месяцы. В отчёте можно открыть категорию и посмотреть, какие операции дали эту сумму.</p></div>
+<ol>
+<li>Выберите месяц. Сравнивайте периоды одной длины, например два полных месяца.</li>
+<li>Откройте крупную или выросшую категорию. По операциям видно, дали рост одна покупка или много небольших.</li>
+<li>Проверьте раздел «Уточнить». Если назначение операции неясно, категорию можно поправить.</li>
+</ol>
+<h2>Как получить отчёт по своим тратам</h2>
+<p>В таблицу расходы обычно приходится вносить или распределять вручную. Fernwood читает файл и предлагает категории. В отчёте видны только операции из добавленных выписок. Для трат с нескольких карт можно выбрать несколько файлов.</p>
+<p>Файл разбирается в браузере. Если нужно выбрать формат, посмотрите <a href="/analiz-vypiski/">как работает анализ выписки</a>. Если нужен баланс доходов и расходов, начните с <a href="/analiz-lichnogo-byudzheta/">примера личного бюджета</a>.</p>`;
+  return shell({ title, desc, url: "/analiz-rashodov/", body, extraCss: exampleCss });
 };
 
 const indexPage = () => {
@@ -299,13 +341,15 @@ const write = (rel, text) => {
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, text, "utf8");
 };
+write("metrics.js", "(() => {\n" + fs.readFileSync(path.join(here, "app", "00-metrics.js"), "utf8") + "})();\n");
 write("banks/index.html", indexPage());
 write("analiz-vypiski/index.html", generalPage());
 write("analiz-lichnogo-byudzheta/index.html", budgetPage());
+write("analiz-rashodov/index.html", expensesPage());
 write("kak-poluchit-vypisku/index.html", howHub());
 banks.forEach(b => { write(`banks/${slug(b)}/index.html`, bankPage(b)); write(`kak-poluchit-vypisku/${slug(b)}/index.html`, howPage(b)); });
 // Порядок в sitemap = порядок важности: широкие запросы, потом «как получить выписку» по крупным банкам, потом «анализ по банку»
-const urls = ["/", "/analiz-lichnogo-byudzheta/", "/kak-poluchit-vypisku/", "/analiz-vypiski/", "/banks/", ...bigFirst.map(howUrl), ...bigFirst.map(b => `/banks/${slug(b)}/`)];
+const urls = ["/", "/analiz-lichnogo-byudzheta/", "/analiz-rashodov/", "/kak-poluchit-vypisku/", "/analiz-vypiski/", "/banks/", ...bigFirst.map(howUrl), ...bigFirst.map(b => `/banks/${slug(b)}/`)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log("Страницы для поиска:", banks.length, "банков (читаем: " + readBanks.length + "), адресов в sitemap:", urls.length);
