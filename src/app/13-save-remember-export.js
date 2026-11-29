@@ -199,6 +199,7 @@
         applyBackup(deviceSnap);
         bottomTab = null; curSection = "overview";
         render();
+        statsReportShown("открыл-сохранённый-анализ");
         setStatus("Открыта выписка, сохранённая на этом устройстве. Можно загрузить новую: она добавится к ней.");
         try { window.scrollTo({ top: 0 }); } catch (e) { /* без прокрутки */ }
       } catch (e) { setStatus("Не удалось открыть сохранённую копию. Загрузите выписку заново.", true); }

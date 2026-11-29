@@ -126,7 +126,11 @@
     });
     // Ссылка «…/#sample» сразу открывает мастер образца (для знакомых, которым владелец прислал просьбу)
     // Ссылка «…/#demo» (со страниц банков для поиска) сразу открывает пример
-    if (typeof location !== "undefined" && location.hash === "#demo") setTimeout(() => { const d = $("demoBtn"); if (d) d.click(); }, 0);
+    function openLinkedDemo() {
+      if (typeof location !== "undefined" && location.hash === "#demo" && !demoMode) $("demoBtn").click();
+    }
+    if (typeof location !== "undefined" && location.hash === "#demo") setTimeout(openLinkedDemo, 0);
+    window.addEventListener("hashchange", openLinkedDemo);
     if (typeof location !== "undefined" && location.hash === "#sample") { const w = $("wanted"); if (w && w.scrollIntoView) w.scrollIntoView(); setTimeout(() => showAnon(false), 300); }
     // ---------- Расширенная версия (монетизация) ----------
     // Пока автор не выбрал способ оплаты, enabled = false и карточку видят только те, у кого уже есть код.

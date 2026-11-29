@@ -132,22 +132,6 @@
     const LANDING_SAMPLE = [["Аренда и жильё", 700], ["Продукты", 367.17], ["Кафе и рестораны", 285.64], ["Наличные", 100], ["Не разобрано", 81.3], ["Транспорт", 55.65], ["Связь и подписки", 36.59], ["Развлечения", 18], ["Комиссии банка", 3]];
     // «Итог месяца» в примере на главной: те же выводы, что в демо за этот месяц (сверяет test_render.js)
     const LANDING_RECAP = { save: "+207 BYN", lines: [["total", "Всего потрачено 1 647 BYN: на 11% больше обычного"], ["grew", "Кафе и рестораны: 286 BYN, в 3,6 раза больше обычного"], ["subs", "Связь и подписки: 36,59 BYN в месяц, это 439 BYN в год (2 платежа)"], ["small", "Мелкие покупки до 10 BYN: 23 штуки на 141 BYN"]] };
-    // Счётчик посещений (GoatCounter): только «страницу открыли» и 3 события без данных выписки.
-    // Работает лишь на настоящем сайте, без cookies; уважает «Не отслеживать». Сумм, имён, файлов здесь нет и быть не может.
-    const STATS_URL = "https://bankanalyzer.goatcounter.com/count";
-    function statsPing(name) {
-      try {
-        if (typeof location === "undefined" || location.hostname !== "fernwood.by") return;
-        if (typeof navigator !== "undefined" && (navigator.doNotTrack === "1" || navigator.webdriver)) return;
-        const once = "ba-stat-" + (name || "visit");
-        try { if (sessionStorage.getItem(once)) return; sessionStorage.setItem(once, "1"); } catch (e) { /* без памяти вкладки: считаем как есть */ }
-        const q = name
-          ? "p=" + encodeURIComponent(name) + "&e=true"
-          : "p=" + encodeURIComponent(location.pathname) + "&r=" + encodeURIComponent((document.referrer || "").replace(/^(https?:\/\/[^/]+).*$/, "$1")) + "&s=" + (screen.width | 0);
-        new Image().src = STATS_URL + "?" + q + "&rnd=" + Math.random().toString(36).slice(2, 8);
-      } catch (e) { /* счётчик никогда не мешает сайту */ }
-    }
-    if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => statsPing(""));
     function enterDemo(lastMonth) {
       const wasDemo = demoMode;
       if (!demoMode) unpark();
@@ -168,6 +152,12 @@
       if (lastMonth) { activeTab = d.header.to.slice(0, 7); curSection = "overview"; }   // «Посмотреть такой отчёт»: открыть тот же месяц, что в примере   // при повторном нажатии выбранный месяц остаётся (если такого месяца нет, render сам вернёт «весь период»)
       openKeys.clear();
       render();
+      if (!wasDemo) statsPing("открыл-пример");
+    }
+    function clearDemoLink() {
+      if (typeof location !== "undefined" && location.hash === "#demo") {
+        try { window.history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* history is optional */ }
+      }
     }
     // Выход из демо: возвращаем то, что было открыто до него (или начальный экран)
     function leaveDemo() {
@@ -180,13 +170,13 @@
       ownUndo.length = 0;
       openKeys.clear();
       if (txs.length) render();
-      else { hideReport(); $("demoBar").hidden = true; $("dataRules").hidden = false; $("clearBtn").hidden = true; }
+      else { hideReport(); $("demoBar").hidden = true; $("dataRules").hidden = false; $("clearBtn").hidden = true; renderDeviceCard(); }
     }
     function hideReport() { $("report").hidden = true; $("exportBox").hidden = true; $("setDl").hidden = true; document.body.setAttribute("data-view", "none"); curSection = "overview"; }
     const scrollTo = id => { try { $(id).scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { /* без прокрутки */ } };
     // Демо: сразу показываем результат (плашка демо, вкладки, таблица трат), а не начало страницы анализа
     $("miniDemoBtn").addEventListener("click", () => { enterDemo(true); try { window.scrollTo({ top: 0 }); } catch (e) { /* без прокрутки */ } });
-    $("demoBtn").addEventListener("click", () => { statsPing("открыл-пример"); enterDemo(); try { window.scrollTo({ top: 0 }); } catch (e) { /* без прокрутки */ } });
+    $("demoBtn").addEventListener("click", () => { enterDemo(); try { window.scrollTo({ top: 0 }); } catch (e) { /* без прокрутки */ } });
     $("startBtn").addEventListener("click", () => { $("file").click(); });
     $("demoOwn").addEventListener("click", () => { $("file").click(); });   // из демо сразу к своей выписке (демо закроется, когда файл выбран)
     // Перетаскивание файла на карточку загрузки (ПК); на телефоне работает кнопка «Выбрать файл»
@@ -288,5 +278,5 @@
         (deleted ? "" : " Не удалось удалить сохранённую копию. Попробуйте ещё раз в «Настройках»."), !deleted);
       $("backupMsg").textContent = backupSummary();
     });
-    $("demoExit").addEventListener("click", () => { leaveDemo(); try { window.scrollTo({ top: 0 }); } catch (e) { /* без прокрутки */ } });
+    $("demoExit").addEventListener("click", () => { clearDemoLink(); leaveDemo(); try { window.scrollTo({ top: 0 }); } catch (e) { /* без прокрутки */ } });
 
