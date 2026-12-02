@@ -190,6 +190,7 @@ const howPage = b => {
   const body = `
 <h1>Как получить выписку ${esc(gen(b))}</h1>
 <p class="lead">Пошагово: где найти выписку по карте или счёту ${esc(gen(b))}, нужно ли её ждать и какой файл брать.</p>${isBelarusbank ? "\n" + belarusbankReport : ""}
+<h2>Где оформить выписку</h2>
 ${howBlocksHtml(b)}
 ${otherWays(b)}
 ${b.wait ? `<h2>Нужно ли ждать</h2><p>${esc(b.wait)}</p>` : ""}
@@ -212,7 +213,8 @@ const howHub = () => {
 <h1>Как получить выписку из банка</h1>
 <p class="lead">Выберите свой банк: покажем, где найти выписку по карте, в приложении или на сайте, и нужно ли её ждать. Потом выписку можно разобрать по категориям на Fernwood.</p>
 <ul class="chips">${bigFirst.map(b => `<li><a href="${howUrl(b)}">${esc(b.name)}</a></li>`).join("")}</ul>
-<div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/banks/">Анализ расходов по банкам</a></div>`;
+<div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/banks/">Анализ расходов по банкам</a></div>
+<p>Уже скачали файл? Посмотрите, <a href="/analiz-vypiski/">как Fernwood анализирует выписки и какие форматы читает</a>.</p>`;
   return shell({ title, desc, url: "/kak-poluchit-vypisku/", body });
 };
 
@@ -228,7 +230,7 @@ const generalPage = () => {
   ];
   const body = `
 <h1>Анализ выписки онлайн</h1>
-<p class="lead">Выписка из банка — это список операций, а не ответ на вопрос «куда уходят деньги». Fernwood читает выписку белорусского банка и за минуту показывает, на что ушёл месяц и что можно было сделать иначе.</p>
+<p class="lead">Выписка из банка — это список операций, а не ответ на вопрос «куда уходят деньги». Fernwood читает банковскую выписку и показывает, сколько вы потратили за месяц, какие категории заняли больше всего и где расходы изменились.</p>
 <div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/#demo">Посмотреть на примере</a></div>
 <figure class="example">
 <img src="/screens/pc-light-overview.jpg" alt="Пример обзора Fernwood с итогом месяца, диаграммой расходов и списком категорий" decoding="async">
@@ -331,6 +333,7 @@ const indexPage = () => {
 <h1>Анализ расходов по выписке банка</h1>
 <p class="lead">Выберите свой банк: расскажем, что покажет анализ и где взять выписку. Потом загрузите её на Fernwood и за минуту увидите, куда ушли деньги.</p>
 <ul class="chips">${bigFirst.map(b => `<li><a href="/banks/${slug(b)}/">${esc(b.name)}</a></li>`).join("")}</ul>
+<p>Ещё нет файла? Откройте <a href="/kak-poluchit-vypisku/">инструкции по получению выписки</a>.</p>
 <p class="muted">Вашего банка нет в списке? Загрузите выписку всё равно или напишите нам из сайта.</p>
 <div class="row"><a class="btn" href="/">Открыть Fernwood</a><a class="btn alt" href="/analiz-vypiski/">Как устроен анализ</a></div>`;
   return shell({ title, desc, url: "/banks/", body });
