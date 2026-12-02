@@ -23,8 +23,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
 .logo{display:inline-flex;align-items:center;gap:10px;font-weight:650;color:var(--text);text-decoration:none}
-.logo i{width:26px;height:26px;border-radius:7px;background:#16171a;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
-.logo i::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--lime);border-right-color:transparent}
+.logo svg{display:block;width:26px;height:26px;flex:none}
 h1{font-size:clamp(1.55rem,5.5vw,2.1rem);line-height:1.2;margin:.6rem 0 .8rem;letter-spacing:-.01em}
 h2{font-size:1.2rem;margin:2rem 0 .6rem}
 p,li{margin:.4rem 0}
@@ -47,7 +46,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="logo" href="/"><i aria-hidden="true"></i>Fernwood</a><a href="/banks/">Банки</a></header>
+<header class="top"><a class="logo" href="/"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16171A"/><g transform="rotate(-90 256 256)" fill="none" stroke-width="64"><circle cx="256" cy="256" r="124" pathLength="100" stroke="#C8EE4A" stroke-dasharray="44 56"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#FFFFFF" stroke-dasharray="28 72" stroke-dashoffset="-47"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#7C8494" stroke-dasharray="19 81" stroke-dashoffset="-78"/></g></svg>Fernwood</a><a href="/banks/">Банки</a></header>
 <main>
 
 <h1>Анализ личного бюджета: куда уходят деньги</h1>
@@ -75,7 +74,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}
 <div class="example card"><table><caption>Учебный пример из демо Fernwood</caption><tbody><tr><th scope="row">Доходы</th><td>1 800,00 BYN</td></tr><tr><th scope="row">Расходы</th><td>1 647,35 BYN</td></tr><tr><th scope="row">Осталось от дохода</th><td>152,65 BYN</td></tr></tbody></table><p>Крупнейшие категории: жильё — 700,00 BYN, продукты — 367,17 BYN, кафе и рестораны — 285,64 BYN.</p></div>
 <p>Оставшиеся 152,65 BYN — разница между доходами и расходами в отчёте за месяц. Она может отличаться от остатка на банковском счёте. <a href="/analiz-rashodov/">Разбор по категориям</a> помогает увидеть, из чего сложились расходы.</p>
 <h2>Для каких банков есть отдельная поддержка</h2>
-<ul class="chips"><li><a href="/banks/belarusbank/">Беларусбанк</a></li><li><a href="/banks/priorbank/">Приорбанк</a></li><li><a href="/banks/mtbank/">МТБанк</a></li><li><a href="/banks/alfa-bank/">Альфа-Банк</a></li><li><a href="/banks/sber-bank/">Сбер Банк</a></li><li><a href="/banks/vtb/">ВТБ (Беларусь)</a></li><li><a href="/banks/belinvestbank/">Белинвестбанк</a></li></ul>
+<ul class="chips"><li><a href="/kak-poluchit-vypisku/belarusbank/">Беларусбанк</a></li><li><a href="/banks/priorbank/">Приорбанк</a></li><li><a href="/kak-poluchit-vypisku/mtbank/">МТБанк</a></li><li><a href="/kak-poluchit-vypisku/alfa-bank/">Альфа-Банк</a></li><li><a href="/kak-poluchit-vypisku/sber-bank/">Сбер Банк</a></li><li><a href="/kak-poluchit-vypisku/vtb/">ВТБ (Беларусь)</a></li><li><a href="/kak-poluchit-vypisku/belinvestbank/">Белинвестбанк</a></li></ul>
 <p class="muted">Другого банка нет в списке? Загрузите выписку всё равно: сайт попробует прочитать её сам и покажет, как понял колонки.</p>
 <h2>Частые вопросы</h2><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Сколько месяцев нужно для анализа бюджета?</h3><p>Лучше три-четыре. Один месяц может оказаться необычным (отпуск, крупная покупка, праздники), и по нему трудно понять, что у вас «обычно».</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Как проанализировать семейный бюджет?</h3><p>Соберите выписки по всем картам семьи за один и тот же период и посмотрите их вместе. Fernwood принимает несколько выписок и несколько банков сразу и старается не считать переводы между своими картами тратами; если не уверен, спросит.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Нужно ли вручную вводить каждую трату?</h3><p>Нет. Все операции уже есть в выписке банка. Остаётся проверить категории там, где сайт не уверен, и это занимает несколько нажатий.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Даёт ли сайт финансовые советы?</h3><p>Нет. Он показывает факты: куда ушли деньги, что выросло против обычного, сколько уходит на подписки. Что с этим делать, решаете вы.</p>
 <div class="card">
