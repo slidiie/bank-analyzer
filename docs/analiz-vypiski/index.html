@@ -23,8 +23,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
 .logo{display:inline-flex;align-items:center;gap:10px;font-weight:650;color:var(--text);text-decoration:none}
-.logo i{width:26px;height:26px;border-radius:7px;background:#16171a;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
-.logo i::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--lime);border-right-color:transparent}
+.logo svg{display:block;width:26px;height:26px;flex:none}
 h1{font-size:clamp(1.55rem,5.5vw,2.1rem);line-height:1.2;margin:.6rem 0 .8rem;letter-spacing:-.01em}
 h2{font-size:1.2rem;margin:2rem 0 .6rem}
 p,li{margin:.4rem 0}
@@ -47,7 +46,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="logo" href="/"><i aria-hidden="true"></i>Fernwood</a><a href="/banks/">Банки</a></header>
+<header class="top"><a class="logo" href="/"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16171A"/><g transform="rotate(-90 256 256)" fill="none" stroke-width="64"><circle cx="256" cy="256" r="124" pathLength="100" stroke="#C8EE4A" stroke-dasharray="44 56"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#FFFFFF" stroke-dasharray="28 72" stroke-dashoffset="-47"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#7C8494" stroke-dasharray="19 81" stroke-dashoffset="-78"/></g></svg>Fernwood</a><a href="/banks/">Банки</a></header>
 <main>
 
 <h1>Анализ выписки онлайн</h1>
@@ -67,7 +66,7 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}
 </ul>
 <h2>Для каких банков</h2>
 <p>Для семи банков поддерживаются определённые форматы выписок. Выберите банк, чтобы узнать, какой файл искать:</p>
-<ul class="chips"><li><a href="/banks/belarusbank/">Беларусбанк</a></li><li><a href="/banks/priorbank/">Приорбанк</a></li><li><a href="/banks/mtbank/">МТБанк</a></li><li><a href="/banks/alfa-bank/">Альфа-Банк</a></li><li><a href="/banks/sber-bank/">Сбер Банк</a></li><li><a href="/banks/vtb/">ВТБ (Беларусь)</a></li><li><a href="/banks/belinvestbank/">Белинвестбанк</a></li></ul>
+<ul class="chips"><li><a href="/kak-poluchit-vypisku/belarusbank/">Беларусбанк</a></li><li><a href="/banks/priorbank/">Приорбанк</a></li><li><a href="/kak-poluchit-vypisku/mtbank/">МТБанк</a></li><li><a href="/kak-poluchit-vypisku/alfa-bank/">Альфа-Банк</a></li><li><a href="/kak-poluchit-vypisku/sber-bank/">Сбер Банк</a></li><li><a href="/kak-poluchit-vypisku/vtb/">ВТБ (Беларусь)</a></li><li><a href="/kak-poluchit-vypisku/belinvestbank/">Белинвестбанк</a></li></ul>
 <p>Для известных форматов обычно нужен PDF с текстом. У Приорбанка также поддерживается CSV. Файлы других банков в PDF, CSV или Excel (.xlsx) сайт пробует разобрать по колонкам и показывает, удалось ли сверить суммы.</p>
 <p>Дальше можно посмотреть, <a href="/analiz-rashodov/">на какие категории ушли деньги</a>, или <a href="/analiz-lichnogo-byudzheta/">свести доходы и расходы за месяц</a>.</p>
 <h2>Частые вопросы</h2><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Как проанализировать расходы по выписке карты?</h3><p>Скачайте выписку в PDF в приложении банка и загрузите её на Fernwood. Сайт разложит операции по категориям и покажет итог месяца: что выросло, что уменьшилось, сколько ушло на подписки и мелкие покупки.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Это бесплатно? Нужна ли регистрация?</h3><p>Бесплатно и без регистрации. Открыли сайт, выбрали файл, получили разбор.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Безопасно ли загружать выписку?</h3><p>Файл читается прямо в вашем браузере и на сервер не отправляется. Проверить можно, отключив интернет после открытия страницы.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">А если моего банка нет в списке?</h3><p>Загрузите выписку всё равно: PDF, CSV или Excel другого банка сайт пробует прочитать сам и показывает, как понял колонки и сошлись ли суммы. Если не получилось, напишите нам из сайта, добавим.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Чем это отличается от таблицы в Excel?</h3><p>Не нужно ничего размечать вручную: категории определяются сами, сразу видно, что выросло против обычного месяца, а подписки и регулярные платежи собираются отдельно. Итоги можно скачать в CSV и открыть в Excel.</p>

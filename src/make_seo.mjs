@@ -1,7 +1,5 @@
-// Страницы для поиска: «Анализ расходов по выписке <банк>» по каждому банку, который сайт умеет читать,
-// и общая «Анализ выписки онлайн». Короткая справка «где взять выписку» осталась внизу страницы банка.
-// Текст справки берётся из BANK_HELP в analyzer.html (там он правится один раз), страницы кладутся в
-// <out>/banks/<банк>/index.html и <out>/analiz-vypiski/index.html, рядом sitemap.xml и robots.txt.
+// Одна страница на банк: получение выписки и переход к анализу.
+// Старые адреса перенаправляются, в sitemap остаются только основные.
 // Запуск: node make_seo.mjs <папка pwa> (вызывается из build.py).
 import fs from "node:fs";
 import path from "node:path";
@@ -13,6 +11,8 @@ const out = path.resolve(process.argv[2] || path.join(here, "..", "pwa"));
 const SITE = "https://fernwood.by";
 const localRequire = createRequire(import.meta.url);
 const html = localRequire("./page.js").readPage(here);
+const brandLogo = html.match(/<svg class="logo"[^>]*>[\s\S]*?<\/svg>/)?.[0];
+if (!brandLogo) throw new Error("Основной логотип Fernwood не найден в шаблоне главной");
 
 const i0 = html.indexOf("const BANK_HELP = [");
 if (i0 < 0) throw new Error("BANK_HELP не найден в analyzer.html");
@@ -30,6 +30,9 @@ const GEN = { belarusbank: "Беларусбанка", mtbank: "МТБанка",
   belapb: "Белагропромбанка", bnb: "БНБ-Банка", reshenie: "банка «Решение»", paritet: "Паритетбанка", belveb: "банка БелВЭБ", bsb: "БСБ Банка", tb: "Технобанка", bgpb: "Белгазпромбанка", dabrabyt: "банка Дабрабыт" };
 const gen = b => GEN[b.id] || b.name;
 const howUrl = b => `/kak-poluchit-vypisku/${slug(b)}/`;
+const bankUrl = b => `/banks/${slug(b)}/`;
+const canonicalBankUrl = b => b.id === "prior" ? bankUrl(b) : howUrl(b);
+const formerBankUrl = b => b.id === "prior" ? howUrl(b) : bankUrl(b);
 // Порядок индексирования (лимит Google на запросы в день): сначала самые широкие запросы, потом страницы крупных банков, потом мелкие.
 // Крупность банков по числу клиентов в Беларуси, ориентировочно.
 const BIG = ["belarusbank", "prior", "mtbank", "alfa", "bps", "vtb", "belapb", "bgpb", "belinvest", "bnb", "reshenie", "paritet", "belveb", "bsb", "tb", "dabrabyt"];
@@ -60,8 +63,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
 .logo{display:inline-flex;align-items:center;gap:10px;font-weight:650;color:var(--text);text-decoration:none}
-.logo i{width:26px;height:26px;border-radius:7px;background:#16171a;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
-.logo i::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--lime);border-right-color:transparent}
+.logo svg{display:block;width:26px;height:26px;flex:none}
 h1{font-size:clamp(1.55rem,5.5vw,2.1rem);line-height:1.2;margin:.6rem 0 .8rem;letter-spacing:-.01em}
 h2{font-size:1.2rem;margin:2rem 0 .6rem}
 p,li{margin:.4rem 0}
@@ -107,7 +109,7 @@ ${faqLd(faq)}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="logo" href="/"><i aria-hidden="true"></i>Fernwood</a><a href="/banks/">Банки</a></header>
+<header class="top"><a class="logo" href="/">${brandLogo}Fernwood</a><a href="/banks/">Банки</a></header>
 <main>
 ${body}
 </main>
@@ -120,91 +122,51 @@ ${body}
 </html>
 `;
 
-const others = cur => `<h2>Выписки других банков</h2>
-<ul class="chips">${bigFirst.filter(b => b !== cur).map(b => `<li><a href="/banks/${slug(b)}/">${esc(b.name)}</a></li>`).join("")}</ul>`;
-
-const bankFaq = b => [
-  ["Нужно ли регистрироваться?", "Нет. Откройте сайт, выберите файл выписки и сразу получите разбор. Бесплатно, без аккаунта."],
-  ["Куда уходит моя выписка?", "Никуда. Файл разбирается в вашем браузере, на сервер он не отправляется. Проверить можно так: отключите интернет после открытия страницы, разбор всё равно сработает."],
-  [`Какую выписку ${gen(b)} загружать?`, "Файл PDF, который вы скачали в приложении или интернет-банке. Чем длиннее период (лучше несколько месяцев), тем точнее видно, что выросло против обычного."],
-];
-
-const bankPage = b => {
-  const title = `Анализ расходов по выписке ${gen(b)}: категории, подписки, итог месяца`;
-  const desc = b.reads
-    ? `Загрузите выписку ${gen(b)} и за минуту увидите, куда уходят деньги: траты по категориям, подписки, регулярные платежи, что выросло против обычного месяца. Бесплатно, без регистрации, файл остаётся в браузере.`
-    : `Анализ расходов по выписке ${gen(b)}: сайт пробует прочитать выписку сам и показывает траты по категориям, подписки и регулярные платежи. Бесплатно, без регистрации, файл остаётся в браузере.`;
-  const faq = bankFaq(b);
-  const lead = b.reads
-    ? `Выписка ${esc(gen(b))} — это сотни строк вроде «оплата в магазине». Fernwood превращает их в картину месяца: на что ушло больше всего, что выросло против обычного, сколько уходит на подписки.`
-    : `Выписка ${esc(gen(b))} — это сотни строк вроде «оплата в магазине». Fernwood превращает их в картину месяца. Выписки этого банка сайт отдельно пока не разбирает, но пробует прочитать файл сам и показывает, как понял колонки и сошлись ли суммы.`;
-  const nr = b.reads ? "" : `<div class="card"><p style="margin:0"><b>Честно о поддержке.</b> Формат выписки ${esc(gen(b))} мы ещё не изучали, поэтому чтение может не получиться или быть неточным. Загрузите файл: если не выйдет, напишите нам из сайта, и мы добавим банк.</p></div>`;
-  const body = `
-<h1>Анализ расходов по выписке ${esc(gen(b))}</h1>
-<p class="lead">${lead}</p>
-<div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/#demo">Посмотреть на примере</a></div>
-${nr}
-<h2>Что вы увидите</h2>
-<ul>
-<li><b>Итог месяца</b> простыми словами: какие траты выросли, что уменьшилось, сколько могло остаться.</li>
-<li><b>Траты по категориям</b>: продукты, кафе, транспорт, подписки, переводы. Категории определяются правилами, не нейросетью, и их можно поправить.</li>
-<li><b>Подписки и регулярные платежи</b>: сколько уходит в месяц и в год.</li>
-<li><b>Мелкие покупки</b>, которые по одной незаметны, а за месяц складываются в сумму.</li>
-<li><b>Лимиты по категориям</b> и выгрузка в Excel, если хочется считать дальше самому.</li>
-</ul>
-<h2>Как это работает</h2>
-<ol>
-<li>Скачайте выписку ${esc(gen(b))} (<a href="${howUrl(b)}">как получить выписку ${esc(gen(b))}</a>).</li>
-<li>Откройте <a href="/">fernwood.by</a> и выберите файл.</li>
-<li>Посмотрите итог. Операции, которые сайт не опознал, разбираются в пару нажатий, а выбор запоминается для следующих выписок.</li>
-</ol>
-<p class="muted">Файл разбирается в вашем браузере и никуда не отправляется. Сайт не даёт финансовых советов: он показывает, куда ушли деньги, а решаете вы.</p>
-<h2>Где взять выписку ${esc(b.name)}</h2>
-${howBlocksHtml(b)}
-${otherWays(b)}
-${b.wait ? `<p><b>Сколько ждать.</b> ${esc(b.wait)}</p>` : ""}
-<p class="muted">Сведения собраны из открытых материалов банка и опыта пользователей (ноябрь 2026), названия пунктов меню могут отличаться.${b.link ? ` Источник: <a href="${esc(b.link[0])}" rel="noopener nofollow">${esc(b.link[1])}</a>.` : ""}</p>
-${faqHtml(faq)}
-<div class="card">
-<h2 style="margin-top:0">Готово? Загрузите выписку</h2>
-<p>Бесплатно, без регистрации, за минуту.</p>
-<div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/analiz-lichnogo-byudzheta/">Как анализировать бюджет</a></div>
-</div>
-${others(b)}`;
-  return shell({ title, desc, url: `/banks/${slug(b)}/`, body, faq });
-};
-
-// «Как получить выписку <банк>»: самый частый запрос, шаги уже собраны в BANK_HELP
 const belarusbankReport = `<h2>Какой отчёт нужен</h2>
 <p>Для анализа расходов берите отчёт об операциях по счёту за выбранный период. Мини-выписка показывает до 10 операций за последние 7 дней, а история платежей в интернет-банкинге может охватывать только платежи, совершённые в этой системе.</p>
 <p>У банка есть <a href="https://ib.asb.by/auth/login">новый Онлайн-банк</a> и <a href="https://belarusbank.by/fizicheskim_licam/online_services/internet-banking/">Интернет-банкинг</a>. Путь и предел периода ниже подтверждены для системы «Интернет-банкинг». Точный путь выгрузки в новом Онлайн-банке не подтверждён. <a href="https://belarusbank.by/docs/fizicheskim_licam/onlayn-servisy/internet-banking/309189/">Инструкция банка по Интернет-банкингу</a>.</p>`;
-const howPage = b => {
-  const isBelarusbank = b.id === "belarusbank";
-  const title = isBelarusbank ? "Как получить выписку Беларусбанка по карте или счёту" : `Как получить выписку ${gen(b)}: в приложении и интернет-банке`;
-  const desc = isBelarusbank ? "Где получить отчёт по счёту Беларусбанка за период, подключить выписку на e-mail и чем она отличается от мини-выписки и истории платежей." : `Как скачать выписку по карте ${gen(b)}: где найти в приложении и на сайте банка, нужно ли ждать, какой файл брать. Потом выписку можно разобрать по категориям бесплатно и без регистрации.`;
+const formatText = b => b.id === "prior"
+  ? "Для Приорбанка подходят PDF с текстом и CSV из интернет-банка. Возьмите выписку за нужный период, а не скриншот."
+  : b.reads ? "Начните с PDF-выписки с текстом за нужный период. Скриншот или фотография не подойдут."
+    : "Отдельной поддержки формата этого банка пока нет. Fernwood попробует разобрать PDF с текстом, CSV или Excel по колонкам; проверьте, сошлись ли суммы.";
+const bankPage = b => {
+  const name = esc(gen(b));
+  const title = `Как получить и проанализировать выписку ${gen(b)}`;
+  const desc = `Где скачать выписку ${gen(b)} по карте или счёту и как разобрать расходы по категориям. ${b.reads ? "Файл обрабатывается в браузере без регистрации." : "Можно попробовать универсальный импорт без регистрации."}`;
   const faq = [
-    [`Как получить выписку по карте ${gen(b)}?`, [(b.web && b.web[0]) || "", ...(b.app || []).slice(0, 1)].filter(Boolean).join(" ") || "Откройте приложение или интернет-банк и ищите пункт «Выписка» или «История операций»."],
-    [`Сколько ждать выписку ${gen(b)}?`, b.wait || "Уточните в приложении или в банке."],
-    ["Что делать с выпиской дальше?", "Загрузите файл на Fernwood: сайт разложит операции по категориям, покажет подписки и итог месяца. Бесплатно, без регистрации, файл остаётся в вашем браузере."],
+    ["Куда уходит моя выписка?", "Файл разбирается в вашем браузере и не отправляется на сервер. Для просмотра примера файл не нужен."],
+    [`Какую выписку ${gen(b)} загрузить?`, formatText(b)],
   ];
   const body = `
-<h1>Как получить выписку ${esc(gen(b))}</h1>
-<p class="lead">Пошагово: где найти выписку по карте или счёту ${esc(gen(b))}, нужно ли её ждать и какой файл брать.</p>${isBelarusbank ? "\n" + belarusbankReport : ""}
+<h1>Как получить выписку ${name}</h1>
+<p class="lead">Где скачать выписку по карте или счёту, какой файл взять и как потом посмотреть свои расходы.</p>
+<p><a href="#analysis">Выписка уже есть? Перейти к анализу</a></p>
+${b.id === "belarusbank" ? belarusbankReport : ""}
 <h2>Где оформить выписку</h2>
 ${howBlocksHtml(b)}
 ${otherWays(b)}
 ${b.wait ? `<h2>Нужно ли ждать</h2><p>${esc(b.wait)}</p>` : ""}
 <p class="muted">Сведения собраны из открытых материалов банка и опыта пользователей (ноябрь 2026), названия пунктов меню могут отличаться.${b.link ? ` Источник: <a href="${esc(b.link[0])}" rel="noopener nofollow">${esc(b.link[1])}</a>.` : ""}</p>
-<div class="card">
-<h2 style="margin-top:0">Есть выписка? Посмотрите, куда ушли деньги</h2>
-<p>Загрузите файл на Fernwood: траты по категориям, подписки, итог месяца. Бесплатно, без регистрации, файл остаётся в браузере.${b.reads ? "" : " Выписки этого банка сайт пробует прочитать сам; если не получится, напишите нам из сайта."}</p>
-<div class="row"><a class="btn" href="/">${isBelarusbank ? "Разобрать PDF-выписку" : "Загрузить выписку"}</a><a class="btn alt" href="/banks/${slug(b)}/">Анализ выписки ${esc(gen(b))}</a></div>
-</div>
+<section class="card example" id="analysis" aria-labelledby="analysis-heading">
+<h2 id="analysis-heading" style="margin-top:0">Анализ расходов по выписке ${name}</h2>
+<p><b>Файл уже скачан? Посмотрите, куда ушли деньги.</b> Fernwood покажет траты по категориям, регулярные платежи и итог за месяц.</p>
+<p>${esc(formatText(b))}</p>
+<div class="row"><a class="btn" href="/#dropzone">${b.reads ? "Загрузить выписку" : "Попробовать загрузить выписку"}</a><a class="btn alt" href="/#demo">Посмотреть пример без файла</a></div>
+<p class="muted">Бесплатно, без регистрации. Файл не покидает ваше устройство.</p>
+<table><caption>Фрагмент отчёта на выдуманных данных</caption><tbody>${demoRows(demoCategories.slice(0, 3))}</tbody></table>
+</section>
 ${faqHtml(faq)}
-<h2>Выписки других банков</h2>
-<ul class="chips">${bigFirst.filter(x => x !== b).map(x => `<li><a href="${howUrl(x)}">${esc(x.name)}</a></li>`).join("")}</ul>`;
-  return shell({ title, desc, url: howUrl(b), body, faq });
+<p><a href="/banks/">Найти другой банк</a></p>`;
+  return shell({ title, desc, url: canonicalBankUrl(b), body, faq, extraCss: exampleCss });
 };
+
+const redirectPage = dest => `<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Страница переехала | Fernwood</title>
+<link rel="canonical" href="${SITE}${dest}">
+<meta http-equiv="refresh" content="0; url=${dest}">
+</head><body><p>Страница переехала. <a href="${dest}">Открыть инструкцию и анализ выписки</a>.</p></body></html>
+`;
 
 const howHub = () => {
   const title = "Как получить выписку из банка в Беларуси: Беларусбанк, МТБанк, Приорбанк и другие";
@@ -212,7 +174,7 @@ const howHub = () => {
   const body = `
 <h1>Как получить выписку из банка</h1>
 <p class="lead">Выберите свой банк: покажем, где найти выписку по карте, в приложении или на сайте, и нужно ли её ждать. Потом выписку можно разобрать по категориям на Fernwood.</p>
-<ul class="chips">${bigFirst.map(b => `<li><a href="${howUrl(b)}">${esc(b.name)}</a></li>`).join("")}</ul>
+<ul class="chips">${bigFirst.map(b => `<li><a href="${canonicalBankUrl(b)}">${esc(b.name)}</a></li>`).join("")}</ul>
 <div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/banks/">Анализ расходов по банкам</a></div>
 <p>Уже скачали файл? Посмотрите, <a href="/analiz-vypiski/">как Fernwood анализирует выписки и какие форматы читает</a>.</p>`;
   return shell({ title, desc, url: "/kak-poluchit-vypisku/", body });
@@ -246,7 +208,7 @@ const generalPage = () => {
 </ul>
 <h2>Для каких банков</h2>
 <p>Для семи банков поддерживаются определённые форматы выписок. Выберите банк, чтобы узнать, какой файл искать:</p>
-<ul class="chips">${bigFirst.filter(b => b.reads).map(b => `<li><a href="/banks/${slug(b)}/">${esc(b.name)}</a></li>`).join("")}</ul>
+<ul class="chips">${bigFirst.filter(b => b.reads).map(b => `<li><a href="${canonicalBankUrl(b)}">${esc(b.name)}</a></li>`).join("")}</ul>
 <p>Для известных форматов обычно нужен PDF с текстом. У Приорбанка также поддерживается CSV. Файлы других банков в PDF, CSV или Excel (.xlsx) сайт пробует разобрать по колонкам и показывает, удалось ли сверить суммы.</p>
 <p>Дальше можно посмотреть, <a href="/analiz-rashodov/">на какие категории ушли деньги</a>, или <a href="/analiz-lichnogo-byudzheta/">свести доходы и расходы за месяц</a>.</p>
 ${faqHtml(faq)}
@@ -295,7 +257,7 @@ const budgetPage = () => {
 ${budgetExample}
 <p>Оставшиеся ${money(demoIncome - demoExpense)} BYN — разница между доходами и расходами в отчёте за месяц. Она может отличаться от остатка на банковском счёте. <a href="/analiz-rashodov/">Разбор по категориям</a> помогает увидеть, из чего сложились расходы.</p>
 <h2>Для каких банков есть отдельная поддержка</h2>
-<ul class="chips">${bigFirst.filter(b => b.reads).map(b => `<li><a href="/banks/${slug(b)}/">${esc(b.name)}</a></li>`).join("")}</ul>
+<ul class="chips">${bigFirst.filter(b => b.reads).map(b => `<li><a href="${canonicalBankUrl(b)}">${esc(b.name)}</a></li>`).join("")}</ul>
 <p class="muted">Другого банка нет в списке? Загрузите выписку всё равно: сайт попробует прочитать её сам и покажет, как понял колонки.</p>
 ${faqHtml(faq)}
 <div class="card">
@@ -332,7 +294,7 @@ const indexPage = () => {
   const body = `
 <h1>Анализ расходов по выписке банка</h1>
 <p class="lead">Выберите свой банк: расскажем, что покажет анализ и где взять выписку. Потом загрузите её на Fernwood и за минуту увидите, куда ушли деньги.</p>
-<ul class="chips">${bigFirst.map(b => `<li><a href="/banks/${slug(b)}/">${esc(b.name)}</a></li>`).join("")}</ul>
+<ul class="chips">${bigFirst.map(b => `<li><a href="${canonicalBankUrl(b)}">${esc(b.name)}</a></li>`).join("")}</ul>
 <p>Ещё нет файла? Откройте <a href="/kak-poluchit-vypisku/">инструкции по получению выписки</a>.</p>
 <p class="muted">Вашего банка нет в списке? Загрузите выписку всё равно или напишите нам из сайта.</p>
 <div class="row"><a class="btn" href="/">Открыть Fernwood</a><a class="btn alt" href="/analiz-vypiski/">Как устроен анализ</a></div>`;
@@ -350,9 +312,12 @@ write("analiz-vypiski/index.html", generalPage());
 write("analiz-lichnogo-byudzheta/index.html", budgetPage());
 write("analiz-rashodov/index.html", expensesPage());
 write("kak-poluchit-vypisku/index.html", howHub());
-banks.forEach(b => { write(`banks/${slug(b)}/index.html`, bankPage(b)); write(`kak-poluchit-vypisku/${slug(b)}/index.html`, howPage(b)); });
+banks.forEach(b => {
+  write(`${canonicalBankUrl(b).slice(1)}index.html`, bankPage(b));
+  write(`${formerBankUrl(b).slice(1)}index.html`, redirectPage(canonicalBankUrl(b)));
+});
 // Порядок в sitemap = порядок важности: широкие запросы, потом «как получить выписку» по крупным банкам, потом «анализ по банку»
-const urls = ["/", "/analiz-lichnogo-byudzheta/", "/analiz-rashodov/", "/kak-poluchit-vypisku/", "/analiz-vypiski/", "/banks/", ...bigFirst.map(howUrl), ...bigFirst.map(b => `/banks/${slug(b)}/`)];
+const urls = ["/", "/analiz-lichnogo-byudzheta/", "/analiz-rashodov/", "/kak-poluchit-vypisku/", "/analiz-vypiski/", "/banks/", ...bigFirst.map(canonicalBankUrl)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log("Страницы для поиска:", banks.length, "банков (читаем: " + readBanks.length + "), адресов в sitemap:", urls.length);

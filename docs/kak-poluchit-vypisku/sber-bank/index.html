@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Как получить выписку Сбер Банка: в приложении и интернет-банке</title>
-<meta name="description" content="Как скачать выписку по карте Сбер Банка: где найти в приложении и на сайте банка, нужно ли ждать, какой файл брать. Потом выписку можно разобрать по категориям бесплатно и без регистрации.">
+<title>Как получить и проанализировать выписку Сбер Банка</title>
+<meta name="description" content="Где скачать выписку Сбер Банка по карте или счёту и как разобрать расходы по категориям. Файл обрабатывается в браузере без регистрации.">
 <link rel="canonical" href="https://fernwood.by/kak-poluchit-vypisku/sber-bank/">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="Как получить выписку Сбер Банка: в приложении и интернет-банке">
-<meta property="og:description" content="Как скачать выписку по карте Сбер Банка: где найти в приложении и на сайте банка, нужно ли ждать, какой файл брать. Потом выписку можно разобрать по категориям бесплатно и без регистрации.">
+<meta property="og:title" content="Как получить и проанализировать выписку Сбер Банка">
+<meta property="og:description" content="Где скачать выписку Сбер Банка по карте или счёту и как разобрать расходы по категориям. Файл обрабатывается в браузере без регистрации.">
 <meta property="og:url" content="https://fernwood.by/kak-poluchit-vypisku/sber-bank/">
 <meta property="og:image" content="https://fernwood.by/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,8 +23,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
 .logo{display:inline-flex;align-items:center;gap:10px;font-weight:650;color:var(--text);text-decoration:none}
-.logo i{width:26px;height:26px;border-radius:7px;background:#16171a;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
-.logo i::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--lime);border-right-color:transparent}
+.logo svg{display:block;width:26px;height:26px;flex:none}
 h1{font-size:clamp(1.55rem,5.5vw,2.1rem);line-height:1.2;margin:.6rem 0 .8rem;letter-spacing:-.01em}
 h2{font-size:1.2rem;margin:2rem 0 .6rem}
 p,li{margin:.4rem 0}
@@ -41,30 +40,34 @@ a{color:var(--text);text-underline-offset:3px}
 h3{font-size:1.02rem;margin:1.1rem 0 .2rem}
 .note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}
-</style>
+.example{margin:1.25rem 0}.example img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}.example table{width:100%;border-collapse:collapse}.example th,.example td{padding:.3rem .35rem;border-bottom:1px solid var(--line);text-align:left}.example td{text-align:right;white-space:nowrap}.example caption{text-align:left;color:var(--muted);margin-bottom:.35rem}</style>
 <script src="/metrics.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Как получить выписку по карте Сбер Банка?","acceptedAnswer":{"@type":"Answer","text":"Приложение СберБанк Онлайн: выписки за прошлые периоды доступны не везде. Если нужного пункта нет, откройте веб-версию СберБанк Онлайн в браузере телефона."}},{"@type":"Question","name":"Сколько ждать выписку Сбер Банка?","acceptedAnswer":{"@type":"Answer","text":"В веб-версии сразу."}},{"@type":"Question","name":"Что делать с выпиской дальше?","acceptedAnswer":{"@type":"Answer","text":"Загрузите файл на Fernwood: сайт разложит операции по категориям, покажет подписки и итог месяца. Бесплатно, без регистрации, файл остаётся в вашем браузере."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Куда уходит моя выписка?","acceptedAnswer":{"@type":"Answer","text":"Файл разбирается в вашем браузере и не отправляется на сервер. Для просмотра примера файл не нужен."}},{"@type":"Question","name":"Какую выписку Сбер Банка загрузить?","acceptedAnswer":{"@type":"Answer","text":"Начните с PDF-выписки с текстом за нужный период. Скриншот или фотография не подойдут."}}]}</script>
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="logo" href="/"><i aria-hidden="true"></i>Fernwood</a><a href="/banks/">Банки</a></header>
+<header class="top"><a class="logo" href="/"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16171A"/><g transform="rotate(-90 256 256)" fill="none" stroke-width="64"><circle cx="256" cy="256" r="124" pathLength="100" stroke="#C8EE4A" stroke-dasharray="44 56"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#FFFFFF" stroke-dasharray="28 72" stroke-dashoffset="-47"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#7C8494" stroke-dasharray="19 81" stroke-dashoffset="-78"/></g></svg>Fernwood</a><a href="/banks/">Банки</a></header>
 <main>
 
 <h1>Как получить выписку Сбер Банка</h1>
-<p class="lead">Пошагово: где найти выписку по карте или счёту Сбер Банка, нужно ли её ждать и какой файл брать.</p>
+<p class="lead">Где скачать выписку по карте или счёту, какой файл взять и как потом посмотреть свои расходы.</p>
+<p><a href="#analysis">Выписка уже есть? Перейти к анализу</a></p>
+
 <h2>Где оформить выписку</h2>
 <h3>В мобильном приложении</h3><ul><li>Приложение СберБанк Онлайн: выписки за прошлые периоды доступны не везде. Если нужного пункта нет, откройте веб-версию СберБанк Онлайн в браузере телефона.</li></ul><p class="muted">Не везде подтверждено: пункты в приложении зависят от версии.</p>
 <h3>Другие способы</h3><ul><li>Веб-версия СберБанк Онлайн: откройте карту, выберите «Банковская выписка» и задайте период в календаре. По данным банка, выписка бесплатна.</li><li>Ежемесячная выписка на e-mail бесплатна.</li></ul>
 <h2>Нужно ли ждать</h2><p>В веб-версии сразу.</p>
 <p class="muted">Сведения собраны из открытых материалов банка и опыта пользователей (ноябрь 2026), названия пунктов меню могут отличаться. Источник: <a href="https://www.sber-bank.by/page/online-bank-whatKnow" rel="noopener nofollow">Сбер Банк: полезная информация о СберБанк Онлайн</a>.</p>
-<div class="card">
-<h2 style="margin-top:0">Есть выписка? Посмотрите, куда ушли деньги</h2>
-<p>Загрузите файл на Fernwood: траты по категориям, подписки, итог месяца. Бесплатно, без регистрации, файл остаётся в браузере.</p>
-<div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/banks/sber-bank/">Анализ выписки Сбер Банка</a></div>
-</div>
-<h2>Частые вопросы</h2><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Как получить выписку по карте Сбер Банка?</h3><p>Приложение СберБанк Онлайн: выписки за прошлые периоды доступны не везде. Если нужного пункта нет, откройте веб-версию СберБанк Онлайн в браузере телефона.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Сколько ждать выписку Сбер Банка?</h3><p>В веб-версии сразу.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Что делать с выпиской дальше?</h3><p>Загрузите файл на Fernwood: сайт разложит операции по категориям, покажет подписки и итог месяца. Бесплатно, без регистрации, файл остаётся в вашем браузере.</p>
-<h2>Выписки других банков</h2>
-<ul class="chips"><li><a href="/kak-poluchit-vypisku/belarusbank/">Беларусбанк</a></li><li><a href="/kak-poluchit-vypisku/priorbank/">Приорбанк</a></li><li><a href="/kak-poluchit-vypisku/mtbank/">МТБанк</a></li><li><a href="/kak-poluchit-vypisku/alfa-bank/">Альфа-Банк</a></li><li><a href="/kak-poluchit-vypisku/vtb/">ВТБ (Беларусь)</a></li><li><a href="/kak-poluchit-vypisku/belagroprombank/">Белагропромбанк</a></li><li><a href="/kak-poluchit-vypisku/belgazprombank/">Белгазпромбанк</a></li><li><a href="/kak-poluchit-vypisku/belinvestbank/">Белинвестбанк</a></li><li><a href="/kak-poluchit-vypisku/bnb-bank/">БНБ-Банк</a></li><li><a href="/kak-poluchit-vypisku/reshenie/">Банк «Решение»</a></li><li><a href="/kak-poluchit-vypisku/paritetbank/">Паритетбанк</a></li><li><a href="/kak-poluchit-vypisku/belveb/">Банк БелВЭБ</a></li><li><a href="/kak-poluchit-vypisku/bsb-bank/">БСБ Банк</a></li><li><a href="/kak-poluchit-vypisku/technobank/">Технобанк</a></li><li><a href="/kak-poluchit-vypisku/dabrabyt/">Банк Дабрабыт</a></li></ul>
+<section class="card example" id="analysis" aria-labelledby="analysis-heading">
+<h2 id="analysis-heading" style="margin-top:0">Анализ расходов по выписке Сбер Банка</h2>
+<p><b>Файл уже скачан? Посмотрите, куда ушли деньги.</b> Fernwood покажет траты по категориям, регулярные платежи и итог за месяц.</p>
+<p>Начните с PDF-выписки с текстом за нужный период. Скриншот или фотография не подойдут.</p>
+<div class="row"><a class="btn" href="/#dropzone">Загрузить выписку</a><a class="btn alt" href="/#demo">Посмотреть пример без файла</a></div>
+<p class="muted">Бесплатно, без регистрации. Файл не покидает ваше устройство.</p>
+<table><caption>Фрагмент отчёта на выдуманных данных</caption><tbody><tr><th scope="row">Аренда и жильё</th><td>700,00 BYN</td></tr><tr><th scope="row">Продукты</th><td>367,17 BYN</td></tr><tr><th scope="row">Кафе и рестораны</th><td>285,64 BYN</td></tr></tbody></table>
+</section>
+<h2>Частые вопросы</h2><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Куда уходит моя выписка?</h3><p>Файл разбирается в вашем браузере и не отправляется на сервер. Для просмотра примера файл не нужен.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Какую выписку Сбер Банка загрузить?</h3><p>Начните с PDF-выписки с текстом за нужный период. Скриншот или фотография не подойдут.</p>
+<p><a href="/banks/">Найти другой банк</a></p>
 </main>
 <footer class="muted">
 <p>Fernwood: анализ выписки. Файл читается в вашем браузере и никуда не отправляется. Это не сайт банка и не финансовый советник.</p>

@@ -23,8 +23,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
 header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
 .logo{display:inline-flex;align-items:center;gap:10px;font-weight:650;color:var(--text);text-decoration:none}
-.logo i{width:26px;height:26px;border-radius:7px;background:#16171a;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
-.logo i::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--lime);border-right-color:transparent}
+.logo svg{display:block;width:26px;height:26px;flex:none}
 h1{font-size:clamp(1.55rem,5.5vw,2.1rem);line-height:1.2;margin:.6rem 0 .8rem;letter-spacing:-.01em}
 h2{font-size:1.2rem;margin:2rem 0 .6rem}
 p,li{margin:.4rem 0}
@@ -47,12 +46,12 @@ footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}
 </head>
 <body>
 <div class="wrap">
-<header class="top"><a class="logo" href="/"><i aria-hidden="true"></i>Fernwood</a><a href="/banks/">Банки</a></header>
+<header class="top"><a class="logo" href="/"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16171A"/><g transform="rotate(-90 256 256)" fill="none" stroke-width="64"><circle cx="256" cy="256" r="124" pathLength="100" stroke="#C8EE4A" stroke-dasharray="44 56"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#FFFFFF" stroke-dasharray="28 72" stroke-dashoffset="-47"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#7C8494" stroke-dasharray="19 81" stroke-dashoffset="-78"/></g></svg>Fernwood</a><a href="/banks/">Банки</a></header>
 <main>
 
 <h1>Как получить выписку из банка</h1>
 <p class="lead">Выберите свой банк: покажем, где найти выписку по карте, в приложении или на сайте, и нужно ли её ждать. Потом выписку можно разобрать по категориям на Fernwood.</p>
-<ul class="chips"><li><a href="/kak-poluchit-vypisku/belarusbank/">Беларусбанк</a></li><li><a href="/kak-poluchit-vypisku/priorbank/">Приорбанк</a></li><li><a href="/kak-poluchit-vypisku/mtbank/">МТБанк</a></li><li><a href="/kak-poluchit-vypisku/alfa-bank/">Альфа-Банк</a></li><li><a href="/kak-poluchit-vypisku/sber-bank/">Сбер Банк</a></li><li><a href="/kak-poluchit-vypisku/vtb/">ВТБ (Беларусь)</a></li><li><a href="/kak-poluchit-vypisku/belagroprombank/">Белагропромбанк</a></li><li><a href="/kak-poluchit-vypisku/belgazprombank/">Белгазпромбанк</a></li><li><a href="/kak-poluchit-vypisku/belinvestbank/">Белинвестбанк</a></li><li><a href="/kak-poluchit-vypisku/bnb-bank/">БНБ-Банк</a></li><li><a href="/kak-poluchit-vypisku/reshenie/">Банк «Решение»</a></li><li><a href="/kak-poluchit-vypisku/paritetbank/">Паритетбанк</a></li><li><a href="/kak-poluchit-vypisku/belveb/">Банк БелВЭБ</a></li><li><a href="/kak-poluchit-vypisku/bsb-bank/">БСБ Банк</a></li><li><a href="/kak-poluchit-vypisku/technobank/">Технобанк</a></li><li><a href="/kak-poluchit-vypisku/dabrabyt/">Банк Дабрабыт</a></li></ul>
+<ul class="chips"><li><a href="/kak-poluchit-vypisku/belarusbank/">Беларусбанк</a></li><li><a href="/banks/priorbank/">Приорбанк</a></li><li><a href="/kak-poluchit-vypisku/mtbank/">МТБанк</a></li><li><a href="/kak-poluchit-vypisku/alfa-bank/">Альфа-Банк</a></li><li><a href="/kak-poluchit-vypisku/sber-bank/">Сбер Банк</a></li><li><a href="/kak-poluchit-vypisku/vtb/">ВТБ (Беларусь)</a></li><li><a href="/kak-poluchit-vypisku/belagroprombank/">Белагропромбанк</a></li><li><a href="/kak-poluchit-vypisku/belgazprombank/">Белгазпромбанк</a></li><li><a href="/kak-poluchit-vypisku/belinvestbank/">Белинвестбанк</a></li><li><a href="/kak-poluchit-vypisku/bnb-bank/">БНБ-Банк</a></li><li><a href="/kak-poluchit-vypisku/reshenie/">Банк «Решение»</a></li><li><a href="/kak-poluchit-vypisku/paritetbank/">Паритетбанк</a></li><li><a href="/kak-poluchit-vypisku/belveb/">Банк БелВЭБ</a></li><li><a href="/kak-poluchit-vypisku/bsb-bank/">БСБ Банк</a></li><li><a href="/kak-poluchit-vypisku/technobank/">Технобанк</a></li><li><a href="/kak-poluchit-vypisku/dabrabyt/">Банк Дабрабыт</a></li></ul>
 <div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/banks/">Анализ расходов по банкам</a></div>
 <p>Уже скачали файл? Посмотрите, <a href="/analiz-vypiski/">как Fernwood анализирует выписки и какие форматы читает</a>.</p>
 </main>
