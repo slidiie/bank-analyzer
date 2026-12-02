@@ -80,7 +80,6 @@
     .qchip { padding: 0 .95rem; }
     .setgroup { font-size: 1.05rem; margin: 1.4rem 0 .5rem; }
     .qchip.ghost { background: transparent; color: var(--muted); }
-    #all tr.hl > td { background: var(--tab-bg); transition: background-color 1s; }
     .bigask { margin-top: .5rem; }
     .bigask .chips { margin-top: .3rem; }
     .rowwrap { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }

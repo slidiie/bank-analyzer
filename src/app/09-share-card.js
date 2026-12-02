@@ -169,7 +169,7 @@
       return { stats: per[i], label: monthTitle(activeTab), list: txs.filter(t => t.date && t.date.startsWith(activeTab)), months, per, current: i };
     }
 
-    // Показать операцию в таблице «Все операции»: поиск по дате и сумме оставляет одну строку, она подсвечивается
+    // Показать операцию в таблице «Все операции»: поиск по дате и сумме и прокрутка к выбранной строке
     function showTx(tx) {
       const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(tx.date || "");
       allCat = "all"; allFilt = Filters.empty();
@@ -177,8 +177,8 @@
       bottomTab = "all"; bottomOpen = true; showSection("review"); renderAll(); renderBottom();
       try {
         const row = [...document.querySelectorAll("#all tr[data-tx]")].find(r => r.getAttribute("data-tx") === txId(tx)) || document.querySelector("#all tr[data-tx]");
-        if (row) { row.classList.add("hl"); row.scrollIntoView({ block: "center", behavior: "smooth" }); setTimeout(() => row.classList.remove("hl"), 3000); }
-      } catch (e) { /* без подсветки */ }
+        if (row) row.scrollIntoView({ block: "nearest" });
+      } catch (e) { /* без прокрутки */ }
     }
     // «Что это было?»: по умолчанию ответ запоминается для получателя (userRules, как «Для всей группы»),
     // кнопка «Только эта операция» ставит категорию лишь выбранным операциям (txRules)
@@ -259,7 +259,7 @@
       }
       // Аномалии: только подозрения, проверьте сами
       if (ctx && ctx.list) {
-        const an = Planner.findAnomalies(list.filter(t => !t.part).map(t => ({ date: t.date, amount: t.amount, cat: displayCat(t) || "Не разобрано", name: planName(t) })), PLAN_SKIP, ESSENTIAL_CATS);
+        const an = spendingAnomalies(list);
         const findTx = d => list.find(t => !t.part && t.date === d.date && Math.abs(Math.abs(t.amount) - d.amount) < 0.005);
         if (an.double.length) items.push({ p: 2, el: wrow(`${an.double.length} ${an.double.length === 1 ? "случай" : "случая"}`, "Возможное двойное списание",
           h("div", {}, h("p", { class: "muted" }, `Одна и та же сумма под одним названием в один день (от 10 ${CUR}): ` + an.double.slice(0, 5).map(d => `${d.name}, ${fmt(d.amount)} ${CUR} × ${d.count} (${fd(d.date)})`).join("; ") + ". Это может быть и две настоящие покупки: проверьте по чекам."),

@@ -108,6 +108,28 @@ vm.runInContext(`
   render();
 `, ctx);
 
+{
+  const result = vm.runInContext(`(() => {
+    const make = (details, mcc) => [15, 20, 25, 30, 720].map((amount, index) => ({
+      date: "2026-10-0" + (index + 1), amount: -amount, details, mcc
+    }));
+    const transfers = make("P2P TEST TRANSFER", "6538");
+    const purchases = make("TEST SHOE STORE", "5661");
+    const unclassified = make("TEST UNKNOWN MERCHANT", null);
+    return {
+      transferBucket: isUnclear(displayCat(transfers[4])),
+      unclassified: isUnclear(displayCat(unclassified[4])),
+      transfer: spendingAnomalies(transfers).big.length,
+      unknown: spendingAnomalies(unclassified).big.length,
+      purchase: spendingAnomalies(purchases).big.some(t => t.amount === 720),
+      duplicate: spendingAnomalies([transfers[0], { ...transfers[0] }]).double.length
+    };
+  })()`, ctx);
+  check("крупные переводы и операции без категории не попадают в необычные траты",
+    result.transferBucket && result.unclassified && result.transfer === 0 && result.unknown === 0);
+  check("подсказки сохраняются для крупной покупки и возможного двойного списания", result.purchase && result.duplicate === 1);
+}
+
 // По умолчанию открыта вкладка «За весь период»: видны общие итоги и сравнение месяцев
 let s = summaryText();
 check("есть вкладки: весь период и три месяца",
