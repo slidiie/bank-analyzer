@@ -14,6 +14,17 @@
     }
     const PLAN_SKIP = [Cat.OWN, Cat.LOAN, Cat.SAVINGS, Cat.GAMBLING, "Наличные"];
     const ESSENTIAL_CATS = ["Продукты", "Транспорт", "Аренда и жильё", "Связь и подписки"];   // крупная трата тут «крупная покупка», а не «необычная»
+    function spendingAnomalies(list) {
+      const items = list.filter(t => !t.part).map(t => ({
+        date: t.date,
+        amount: t.amount,
+        cat: displayCat(t) || "Не разобрано",
+        name: planName(t)
+      }));
+      // До уточнения назначения перевод сравнивается с другими переводами, а не с покупками той же категории.
+      const skipLarge = [...ESSENTIAL_CATS, ...Cat.BUCKETS, "Не разобрано"];
+      return Planner.findAnomalies(items, PLAN_SKIP, skipLarge);
+    }
     const money = n => fmt(Math.round(n * 100) / 100);
     const num = v => { const x = parseFloat(String(v).replace(",", ".")); return Number.isFinite(x) && x >= 0 ? x : null; };
     let planOpen = [false, false, !Object.keys(budgets || {}).length];           // какие карточки раскрыты: накопления, регулярные, бюджет

@@ -159,7 +159,7 @@
         if (first && first[0] === TR_BUCKET) facts.push(`Больше всего: ${first[0]}, ${pct(first)}% (часть может быть на ваши же счета)`);
         else if (first && !inReviewSlice(first[0])) facts.push(`Больше всего: ${first[0]}, ${pct(first)}%`);
         else { const top = st.rows.find(([c]) => !REVIEW_CATS.has(c)); if (top) facts.push(`Больше всего из разобранного: ${top[0]}, ${pct(top)}%`); } }
-      const biggest = spendList(all).reduce((m, t) => (!m || t.amount < m.amount ? t : m), null);
+      const biggest = spendList(all).filter(t => !isUnclear(displayCat(t))).reduce((m, t) => (!m || t.amount < m.amount ? t : m), null);
       if (biggest) facts.push(`Самая крупная трата: ${fmt(-biggest.amount)} ${CUR}${biggest.date ? ", " + shortDate(biggest.date) : ""}`);
       // Пришло: поступления без переводов между своими счетами и без возвратов (возврат уменьшает траты, а не доход)
       const income = Math.round(all.filter(isIncome).reduce((a, t) => a + t.amount, 0) * 100) / 100;
@@ -307,7 +307,7 @@
           }
         }
       }
-      const an = Planner.findAnomalies(ctx.list.filter(t => !t.part).map(t => ({ date: t.date, amount: t.amount, cat: displayCat(t) || "Не разобрано", name: planName(t) })), PLAN_SKIP, ESSENTIAL_CATS);
+      const an = spendingAnomalies(ctx.list);
       if (an.double.length) lines.push(["Возможное двойное списание: ", chip(`${fmt(an.double[0].amount)} ${CUR} × ${an.double[0].count}`), ` · ${softCase(an.double[0].name)}, ${dmy(an.double[0].date)}`]);
       else if (an.big.length) lines.push(["Необычно крупная трата: ", chip(`${fmt(an.big[0].amount)} ${CUR}`), ` · ${an.big[0].cat}, ${dmy(an.big[0].date)}`]);
       const { regular } = regularCtx();
