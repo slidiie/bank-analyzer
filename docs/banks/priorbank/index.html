@@ -3,34 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Анализ расходов по выписке Приорбанка: категории, подписки, итог месяца</title>
-<meta name="description" content="Загрузите выписку Приорбанка и за минуту увидите, куда уходят деньги: траты по категориям, подписки, регулярные платежи, что выросло против обычного месяца. Бесплатно, без регистрации, файл остаётся в браузере.">
+<title>Как получить и проанализировать выписку Приорбанка</title>
+<meta name="description" content="Где скачать выписку Приорбанка по карте или счёту и как разобрать расходы по категориям. Файл обрабатывается в браузере без регистрации.">
 <link rel="canonical" href="https://fernwood.by/banks/priorbank/">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="Анализ расходов по выписке Приорбанка: категории, подписки, итог месяца">
-<meta property="og:description" content="Загрузите выписку Приорбанка и за минуту увидите, куда уходят деньги: траты по категориям, подписки, регулярные платежи, что выросло против обычного месяца. Бесплатно, без регистрации, файл остаётся в браузере.">
+<meta property="og:title" content="Как получить и проанализировать выписку Приорбанка">
+<meta property="og:description" content="Где скачать выписку Приорбанка по карте или счёту и как разобрать расходы по категориям. Файл обрабатывается в браузере без регистрации.">
 <meta property="og:url" content="https://fernwood.by/banks/priorbank/">
 <meta property="og:image" content="https://fernwood.by/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <style>
-:root{--bg:#fff;--text:#16171a;--muted:#5b5e66;--line:#e1e3e8;--card:#f5f6f8;--accent:#16171a;--on:#fff;--lime:#b7e34a}
-@media (prefers-color-scheme:dark){:root{--bg:#111112;--text:#f2f2f3;--muted:#9a9ba2;--line:#323236;--card:#1a1a1c;--accent:#f2f2f3;--on:#111112}}
+:root{--bg:#fff;--text:#16171a;--muted:#5b5e66;--line:#e1e3e8;--card:#f5f6f8;--surface-2:#E7ECF3;--accent:#16171a;--on:#fff;--lime:#b7e34a;--cat-home:#22897D;--cat-food:#D8512C;--cat-cafe:#E07B16;--cat-cash:#879B65;--cat-transport:#B88A12;--cat-subs:#3A97CD;--cat-other:#B9BCC4}
+@media (prefers-color-scheme:dark){:root{--bg:#111112;--text:#f2f2f3;--muted:#9a9ba2;--line:#323236;--card:#1a1a1c;--surface-2:#242427;--accent:#f2f2f3;--on:#111112;--cat-home:#2A9D8F;--cat-food:#E76F51;--cat-cafe:#F4A261;--cat-cash:#A3B18A;--cat-transport:#E9C46A;--cat-subs:#5FA8D3;--cat-other:#6E727B}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 56px}
-header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
 .logo{display:inline-flex;align-items:center;gap:10px;font-weight:650;color:var(--text);text-decoration:none}
-.logo i{width:26px;height:26px;border-radius:7px;background:#16171a;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center}
-.logo i::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--lime);border-right-color:transparent}
-h1{font-size:clamp(1.55rem,5.5vw,2.1rem);line-height:1.2;margin:.6rem 0 .8rem;letter-spacing:-.01em}
-h2{font-size:1.2rem;margin:2rem 0 .6rem}
+.logo svg{display:block;width:26px;height:26px;flex:none}
+h1{font-size:clamp(1.45rem,5vw,2.05rem);line-height:1.2;margin:.35rem 0 .55rem;letter-spacing:-.01em}
+h2{font-size:1.2rem;margin:1.7rem 0 .6rem}
 p,li{margin:.4rem 0}
-.lead{color:var(--muted);font-size:1.05rem}
+.lead{color:var(--muted);font-size:1rem;margin:.25rem 0 .6rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:1.2rem 0}
-.btn{display:inline-block;background:var(--accent);color:var(--on);text-decoration:none;font-weight:600;padding:12px 20px;border-radius:10px;min-height:44px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--on);text-decoration:none;font-weight:600;padding:10px 16px;border-radius:10px;min-height:44px}
 .btn.alt{background:transparent;color:var(--text);border:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:1rem 0}
 ul,ol{padding-left:1.3rem}
@@ -40,48 +39,60 @@ a{color:var(--text);text-underline-offset:3px}
 .chips a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;min-height:40px}
 h3{font-size:1.02rem;margin:1.1rem 0 .2rem}
 .note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.chart-card{margin:.7rem 0 1rem;padding:12px 14px}
+.chart-title{font-size:.98rem;line-height:1.3;margin:0}
+.chart-sub{font-size:.85rem;margin:.15rem 0 .55rem}
+.chart-body{display:flex;align-items:center;gap:12px}
+svg.donut{width:96px;height:96px;flex:none;overflow:visible}
+.chart-legend{list-style:none;padding:0;margin:0;flex:1;min-width:0;font-size:.84rem;line-height:1.35}
+.chart-legend li{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 0}
+.leg-name{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leg-name i{width:10px;height:10px;border-radius:3px;flex:none;display:inline-block}
+.leg-val{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.chart-actions{display:flex;gap:8px;margin-top:10px}
+.chart-actions .btn{flex:1;padding:9px 10px;font-size:.88rem}
+@media (min-width:760px){
+  .wrap.wide{max-width:980px}
+  .bank-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"head card" "guide card";column-gap:32px;align-items:start}
+  .bank-head{grid-area:head}
+  .bank-guide{grid-area:guide;min-width:0}
+  .chart-card{grid-area:card;position:sticky;top:20px;margin:.35rem 0 0;padding:16px 18px}
+  .chart-body{flex-direction:column;align-items:stretch;gap:12px}
+  .chart-card svg.donut{width:148px;height:148px;margin:0 auto;display:block}
+}
 footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}
 </style>
 <script src="/metrics.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Нужно ли регистрироваться?","acceptedAnswer":{"@type":"Answer","text":"Нет. Откройте сайт, выберите файл выписки и сразу получите разбор. Бесплатно, без аккаунта."}},{"@type":"Question","name":"Куда уходит моя выписка?","acceptedAnswer":{"@type":"Answer","text":"Никуда. Файл разбирается в вашем браузере, на сервер он не отправляется. Проверить можно так: отключите интернет после открытия страницы, разбор всё равно сработает."}},{"@type":"Question","name":"Какую выписку Приорбанка загружать?","acceptedAnswer":{"@type":"Answer","text":"Файл PDF, который вы скачали в приложении или интернет-банке. Чем длиннее период (лучше несколько месяцев), тем точнее видно, что выросло против обычного."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Куда уходит моя выписка?","acceptedAnswer":{"@type":"Answer","text":"Файл разбирается в вашем браузере и не отправляется на сервер. Для просмотра примера файл не нужен."}},{"@type":"Question","name":"Какую выписку Приорбанка загрузить?","acceptedAnswer":{"@type":"Answer","text":"Для Приорбанка подходят PDF с текстом и CSV из интернет-банка. Возьмите выписку за нужный период, а не скриншот."}}]}</script>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><a class="logo" href="/"><i aria-hidden="true"></i>Fernwood</a><a href="/banks/">Банки</a></header>
+<div class="wrap wide">
+<header class="top"><a class="logo" href="/"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#16171A"/><g transform="rotate(-90 256 256)" fill="none" stroke-width="64"><circle cx="256" cy="256" r="124" pathLength="100" stroke="#C8EE4A" stroke-dasharray="44 56"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#FFFFFF" stroke-dasharray="28 72" stroke-dashoffset="-47"/><circle cx="256" cy="256" r="124" pathLength="100" stroke="#7C8494" stroke-dasharray="19 81" stroke-dashoffset="-78"/></g></svg>Fernwood</a><a href="/kak-poluchit-vypisku/">Банки</a></header>
 <main>
 
-<h1>Анализ расходов по выписке Приорбанка</h1>
-<p class="lead">Выписка Приорбанка — это сотни строк вроде «оплата в магазине». Fernwood превращает их в картину месяца: на что ушло больше всего, что выросло против обычного, сколько уходит на подписки.</p>
-<div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/#demo">Посмотреть на примере</a></div>
+<div class="bank-layout">
+<div class="bank-head">
+<h1>Как получить выписку Приорбанка</h1>
+<p class="lead">Где скачать выписку по карте или счёту и как сразу увидеть, на что уходят деньги.</p>
+</div>
+<aside class="card chart-card" aria-labelledby="chart-heading">
+<h2 id="chart-heading" class="chart-title">Во что превратится выписка Приорбанка</h2>
+<p class="chart-sub muted">Пример разбора расходов за месяц в Fernwood</p>
+<div class="chart-body"><svg class="donut" viewBox="0 0 100 100" role="img" aria-label="Пример структуры расходов за месяц: Жильё 42%, Продукты 22%, Кафе 17%"><path style="fill:var(--surface-2);stroke:var(--muted);stroke-dasharray:1.6 1.2;stroke-width:.7" d="M96.44 42.74A47 47 0 0 1 96.44 57.26L73.71 53.71A24 24 0 0 0 73.71 46.29Z"/><path style="fill:var(--cat-home);stroke:var(--card);stroke-width:.8" d="M96.44 57.26A47 47 0 0 1 5.34 64.64L27.19 57.47A24 24 0 0 0 73.71 53.71Z"/><text x="52.87" y="87.58" text-anchor="middle" font-size="6.4" font-weight="700" fill="#16181B">42%</text><path style="fill:var(--cat-food);stroke:var(--card);stroke-width:.8" d="M5.34 64.64A47 47 0 0 1 28.00 8.46L38.77 28.79A24 24 0 0 0 27.19 57.47Z"/><text x="17.08" y="38.92" text-anchor="middle" font-size="6.4" font-weight="700" fill="#16181B">22%</text><g transform="translate(0.14 -2.50)"><path style="fill:var(--cat-cafe);stroke:var(--card);stroke-width:.8" d="M28.00 8.46A47 47 0 0 1 76.63 11.27L63.60 30.22A24 24 0 0 0 38.77 28.79Z"/><text x="52.05" y="16.76" text-anchor="middle" font-size="6.4" font-weight="700" fill="#16181B">17%</text></g><path style="fill:var(--cat-other);stroke:var(--card);stroke-width:.8" d="M76.63 11.27A47 47 0 0 1 96.44 42.74L73.71 46.29A24 24 0 0 0 63.60 30.22Z"/><text x="80.05" y="33.29" text-anchor="middle" font-size="6.4" font-weight="700" fill="#16181B">13%</text><text x="50" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">1 647</text><text x="50" y="60" text-anchor="middle" font-size="6.5" fill="currentColor" opacity=".68">BYN</text></svg><ul class="chart-legend"><li><span class="leg-name"><i style="background:var(--cat-home)"></i>Жильё</span><span class="leg-val">700 · 42%</span></li><li><span class="leg-name"><i style="background:var(--cat-food)"></i>Продукты</span><span class="leg-val">367 · 22%</span></li><li><span class="leg-name"><i style="background:var(--cat-cafe)"></i>Кафе</span><span class="leg-val">286 · 17%</span></li><li><span class="leg-name"><i style="background:var(--cat-other)"></i>Остальное</span><span class="leg-val">213 · 13%</span></li><li><span class="leg-name"><i style="background:var(--surface-2);border:1px dashed var(--muted)"></i>Не разобрано</span><span class="leg-val">81 · 5%</span></li></ul></div>
+<div class="chart-actions"><a class="btn" href="/#demo">Открыть пример</a><a class="btn alt" href="/#dropzone">Загрузить файл</a></div>
+</aside>
+<div class="bank-guide">
 
-<h2>Что вы увидите</h2>
-<ul>
-<li><b>Итог месяца</b> простыми словами: какие траты выросли, что уменьшилось, сколько могло остаться.</li>
-<li><b>Траты по категориям</b>: продукты, кафе, транспорт, подписки, переводы. Категории определяются правилами, не нейросетью, и их можно поправить.</li>
-<li><b>Подписки и регулярные платежи</b>: сколько уходит в месяц и в год.</li>
-<li><b>Мелкие покупки</b>, которые по одной незаметны, а за месяц складываются в сумму.</li>
-<li><b>Лимиты по категориям</b> и выгрузка в Excel, если хочется считать дальше самому.</li>
-</ul>
-<h2>Как это работает</h2>
-<ol>
-<li>Скачайте выписку Приорбанка (<a href="/kak-poluchit-vypisku/priorbank/">как получить выписку Приорбанка</a>).</li>
-<li>Откройте <a href="/">fernwood.by</a> и выберите файл.</li>
-<li>Посмотрите итог. Операции, которые сайт не опознал, разбираются в пару нажатий, а выбор запоминается для следующих выписок.</li>
-</ol>
-<p class="muted">Файл разбирается в вашем браузере и никуда не отправляется. Сайт не даёт финансовых советов: он показывает, куда ушли деньги, а решаете вы.</p>
-<h2>Где взять выписку Приорбанк</h2>
+<h2>Где оформить выписку</h2>
 <h3>На сайте банка (быстрее)</h3><ul><li>Интернет-банк Prior Online на сайте банка (prior.by), в браузере компьютера или телефона, не в приложении: нажмите на нужную карту, раздел «Выписка» → «Выписка по счету», задайте период. Выписка формируется сразу, ждать не нужно.</li></ul><h3>В мобильном приложении</h3><p class="note"><b>Занимает время.</b> Выписка, заказанная в приложении («Еще» → «Заявки на продукты» → «Заказ документов» → «Заказ справок и выписок»), по данным банка готовится до 2 рабочих дней. Пока ждёте, не забудьте про сайт: там она готова сразу.</p><ul><li>Приложение Prior Online, раздел «История»: значок фильтра справа вверху (продукт, тип операции, период) показывает операции.</li><li>Официальная выписка: «Еще» → «Заявки на продукты» → «Заказ документов» → «Заказ справок и выписок», тип «Выписка по счету».</li></ul>
 <h3>Другие способы</h3><ul><li>Бесплатно ли: по данным банка, выписка по счёту бесплатна.</li></ul>
-<p><b>Сколько ждать.</b> На сайте банка сразу. По заявке в приложении ждать придётся (может быть до двух дней). Если банк предлагает выписку и в CSV, берите CSV: в нём есть код магазина, и категории определяются точнее, чем по PDF.</p>
+<h2>Нужно ли ждать</h2><p>На сайте банка сразу. По заявке в приложении ждать придётся (может быть до двух дней). Если банк предлагает выписку и в CSV, берите CSV: в нём есть код магазина, и категории определяются точнее, чем по PDF.</p>
 <p class="muted">Сведения собраны из открытых материалов банка и опыта пользователей (ноябрь 2026), названия пунктов меню могут отличаться. Источник: <a href="https://www.priorbank.by/offers/services/mobile-applications/zakaz-documentov" rel="noopener nofollow">Приорбанк: заказ справок и выписок в Prior Online</a>.</p>
-<h2>Частые вопросы</h2><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Нужно ли регистрироваться?</h3><p>Нет. Откройте сайт, выберите файл выписки и сразу получите разбор. Бесплатно, без аккаунта.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Куда уходит моя выписка?</h3><p>Никуда. Файл разбирается в вашем браузере, на сервер он не отправляется. Проверить можно так: отключите интернет после открытия страницы, разбор всё равно сработает.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Какую выписку Приорбанка загружать?</h3><p>Файл PDF, который вы скачали в приложении или интернет-банке. Чем длиннее период (лучше несколько месяцев), тем точнее видно, что выросло против обычного.</p>
-<div class="card">
-<h2 style="margin-top:0">Готово? Загрузите выписку</h2>
-<p>Бесплатно, без регистрации, за минуту.</p>
-<div class="row"><a class="btn" href="/">Загрузить выписку</a><a class="btn alt" href="/analiz-lichnogo-byudzheta/">Как анализировать бюджет</a></div>
+<p class="muted">Для Приорбанка подходят PDF с текстом и CSV из интернет-банка. Возьмите выписку за нужный период, а не скриншот. Бесплатно, без регистрации — файл обрабатывается на вашем устройстве.</p>
+<h2>Частые вопросы</h2><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Куда уходит моя выписка?</h3><p>Файл разбирается в вашем браузере и не отправляется на сервер. Для просмотра примера файл не нужен.</p><h3 style="font-size:1.02rem;margin:1.1rem 0 .2rem">Какую выписку Приорбанка загрузить?</h3><p>Для Приорбанка подходят PDF с текстом и CSV из интернет-банка. Возьмите выписку за нужный период, а не скриншот.</p>
+<p><a href="/kak-poluchit-vypisku/">Выписки других банков</a></p>
 </div>
-<h2>Выписки других банков</h2>
-<ul class="chips"><li><a href="/banks/belarusbank/">Беларусбанк</a></li><li><a href="/banks/mtbank/">МТБанк</a></li><li><a href="/banks/alfa-bank/">Альфа-Банк</a></li><li><a href="/banks/sber-bank/">Сбер Банк</a></li><li><a href="/banks/vtb/">ВТБ (Беларусь)</a></li><li><a href="/banks/belagroprombank/">Белагропромбанк</a></li><li><a href="/banks/belgazprombank/">Белгазпромбанк</a></li><li><a href="/banks/belinvestbank/">Белинвестбанк</a></li><li><a href="/banks/bnb-bank/">БНБ-Банк</a></li><li><a href="/banks/reshenie/">Банк «Решение»</a></li><li><a href="/banks/paritetbank/">Паритетбанк</a></li><li><a href="/banks/belveb/">Банк БелВЭБ</a></li><li><a href="/banks/bsb-bank/">БСБ Банк</a></li><li><a href="/banks/technobank/">Технобанк</a></li><li><a href="/banks/dabrabyt/">Банк Дабрабыт</a></li></ul>
+</div>
 </main>
 <footer class="muted">
 <p>Fernwood: анализ выписки. Файл читается в вашем браузере и никуда не отправляется. Это не сайт банка и не финансовый советник.</p>
